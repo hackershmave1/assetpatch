@@ -183,21 +183,16 @@
       <div class="grid g-2 top" style="margin-top:16px">
         <div class="card"><div class="card-head"><div><h2>Priority matrix</h2><p>Exploit likelihood vs. how reachable the asset is. The shaded top-right corner is "patch now"; bottom right is likely exploited but hard to reach, so it can be scheduled.</p></div></div>${matrix()}
           <div class="legend">${S.TIER_KEYS.map((t) => `<span><i style="background:${TIER_COLOR(t)}"></i>${t} ${S.TIERS[t].label}</span>`).join('')}<span><i style="background:transparent;border:2px solid ${css('--kev')}"></i>On KEV</span><span>Size = criticality</span></div></div>
-        <div class="card"><div class="card-head"><div><h2>Exposure map</h2><p>Every asset placed by how an attacker reaches it, colored by its worst open finding. Click to drill in.</p></div></div>${topology()}</div>
-      </div>
-
-      <div class="grid g-2 top" style="margin-top:16px">
         <div class="card"><div class="card-head"><div><h2>Risk burndown, 60 days</h2><p>Sum of open risk using today's scores. Each drop is a patch landing.</p></div></div>
           ${C.timeChart([{ name: 'Open risk', color: css('--accent'), area: true, step: true, points: series.map((p) => ({ t: p.t, v: p.risk })) }], { yFmt: (v) => v.toFixed(0) })}
           <div class="card-foot">${removed30.length} fixes removed ${removedRisk.toFixed(0)} risk points in 30 days. Open risk ${risk30 ? (delta > 0 ? 'rose' : 'fell') + ' ' + pct(Math.abs(delta), 0) + ' (' + risk30.toFixed(0) + ' → ' + riskNow.toFixed(0) + ')' : 'is ' + riskNow.toFixed(0)}${delta > 0 ? ' because new KEV findings arrived faster than fixes' : ''}. <a href="#sla">SLA and risk detail →</a></div></div>
+      </div>
+      <div style="margin-top:16px">
+  <div class="card"><div class="card-head"><div><h2>Exposure map</h2><p>Every asset placed by how an attacker reaches it, colored by its worst open finding. Click to drill in.</p></div></div>${topology()}</div>
+      </div>
+      <div class="grid g-2 top" style="margin-top:16px">
         <div class="card"><div class="card-head"><div><h2>Biggest wins first</h2><p>Each bar is one open finding in queue order; the line is the share of open risk removed.</p></div></div>${paretoChart(pareto)}
           <div class="card-foot"><b>${n80} patch${n80 === 1 ? '' : 'es'}</b> remove 80% of open risk.</div></div>
-      </div>
-
-      <div class="grid g-12" style="margin-top:16px">
-        <div class="card"><div class="card-head"><div><h2>Open by tier</h2></div></div><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
-          ${C.donut(S.TIER_KEYS.map((t) => ({ label: t, value: open.filter((f) => f.tier === t).length, color: TIER_COLOR(t) })), { center: open.length, sub: 'open findings' })}
-          <div class="legend" style="flex-direction:column">${S.TIER_KEYS.map((t) => `<span><i style="background:${TIER_COLOR(t)}"></i><b>${open.filter((f) => f.tier === t).length}</b>&nbsp;${t} ${S.TIERS[t].label} · SLA ${hrs(S.TIERS[t].slaHours)}</span>`).join('')}</div></div></div>
         <div class="card"><div class="card-head"><div><h2>Open findings by team</h2><p>Who needs to act, split by tier.</p></div></div>${teamStack()}</div>
       </div>`;
   }
