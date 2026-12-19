@@ -149,7 +149,7 @@
     const kevInet = new Set(open.filter((f) => f.kev && S.REACHABILITY[f.reachability].internet).map((f) => f.assetId));
     const removed30 = scored.filter((f) => f.status === 'fixed' && Date.parse(f.fixedAt) > now - 30 * S.DAY);
     const removedRisk = removed30.reduce((s, f) => s + f.risk, 0);
-    const trend = risk30 ? `<b class="${delta > 0 ? 'bad' : 'ok'}">${delta > 0 ? '▲' : '▼'} ${pct(Math.abs(delta), 0)}</b> open risk vs 30 days ago` : 'no open risk 30 days ago';
+    const trend = risk30 ? `open risk <b class="${delta > 0 ? 'bad' : 'ok'}">${delta > 0 ? '▲' : '▼'} ${Math.abs(delta) <= 2 ? pct(Math.abs(delta), 0) : risk30.toFixed(0) + ' → ' + riskNow.toFixed(0)}</b> in 30 days` : 'no open risk 30 days ago';
 
     const kpis = [
       { icon: 'alert', label: 'P0 emergencies', value: p0.length, sub: `${p0.filter((f) => f.sla.state === 'breached').length} past the 24h SLA`, alert: p0.length > 0 },
@@ -185,7 +185,7 @@
           <div class="legend">${S.TIER_KEYS.map((t) => `<span><i style="background:${TIER_COLOR(t)}"></i>${t} ${S.TIERS[t].label}</span>`).join('')}<span><i style="background:transparent;border:2px solid ${css('--kev')}"></i>On KEV</span><span>Size = criticality</span></div></div>
         <div class="card"><div class="card-head"><div><h2>Risk burndown, 60 days</h2><p>Sum of open risk using today's scores. Each drop is a patch landing.</p></div></div>
           ${C.timeChart([{ name: 'Open risk', color: css('--accent'), area: true, step: true, points: series.map((p) => ({ t: p.t, v: p.risk })) }], { yFmt: (v) => v.toFixed(0) })}
-          <div class="card-foot">${removed30.length} fixes removed ${removedRisk.toFixed(0)} risk points in 30 days. Open risk ${risk30 ? (delta > 0 ? 'rose' : 'fell') + ' ' + pct(Math.abs(delta), 0) + ' (' + risk30.toFixed(0) + ' → ' + riskNow.toFixed(0) + ')' : 'is ' + riskNow.toFixed(0)}${delta > 0 ? ' because new KEV findings arrived faster than fixes' : ''}. <a href="#sla">SLA and risk detail →</a></div></div>
+          <div class="card-foot">${removed30.length} fixes removed ${removedRisk.toFixed(0)} risk points in 30 days. Open risk ${risk30 ? (delta > 0 ? 'rose' : 'fell') + (Math.abs(delta) <= 2 ? ' ' + pct(Math.abs(delta), 0) : '') + ' from ' + risk30.toFixed(0) + ' to ' + riskNow.toFixed(0) : 'is ' + riskNow.toFixed(0)}${delta > 0 ? ' because new KEV findings arrived faster than fixes' : ''}. <a href="#sla">SLA and risk detail →</a></div></div>
       </div>
       <div style="margin-top:16px">
   <div class="card"><div class="card-head"><div><h2>Exposure map</h2><p>Every asset placed by how an attacker reaches it, colored by its worst open finding. Click to drill in.</p></div></div>${topology()}</div>
