@@ -654,9 +654,13 @@
       </div>
       <div class="modal-foot"><div class="btn-row">
           <button class="btn" data-act="copy">Copy description</button>
-          ${current.mode === 'jira' ? '<button class="btn" data-act="curl">Copy curl (REST API)</button><button class="btn" data-act="json">Download payload</button>' : ''}
+          ${current.mode === 'jira' ? '<button class="btn" data-act="curl">Copy curl (REST API)</button><button class="btn" data-act="json">Copy / download payload</button>' : ''}
           <button class="btn" data-settings>Settings</button></div>
-        <div class="btn-row"><button class="btn primary" data-act="open">${current.mode === 'jira' ? 'Open in Jira' : 'Open GitHub issue'}</button></div></div></div>`;
+        <div class="btn-row"><a class="btn primary" id="openLink" data-act="open" target="_blank" rel="noopener" href="${esc(ticketUrl(t))}">${current.mode === 'jira' ? 'Open in Jira' : 'Open GitHub issue'} ↗</a></div></div></div>`;
+  }
+
+  function ticketUrl(t) {
+    return current.mode === 'jira' ? R.jiraCreateUrl(t, state.jira) : R.githubIssueUrl(t, state.jira.githubRepo);
   }
 
   function markTicketed() {
@@ -675,10 +679,10 @@
     const payload = R.jiraPayload(t, state.jira);
     if (act.dataset.act === 'copy') { await copy(current.mode === 'jira' ? t.jiraWiki : t.markdown); toast('Description copied'); }
     if (act.dataset.act === 'curl') { await copy(R.curlCommand(payload, state.jira)); toast('curl command copied. Set JIRA_EMAIL and JIRA_API_TOKEN first.'); }
-    if (act.dataset.act === 'json') { download(`${current.findings[0].assetId}-${current.findings[0].cve}.jira.json`, JSON.stringify(payload, null, 2), 'application/json'); markTicketed(); toast('Payload downloaded. Post it with: node pipeline/jira.js file.json'); }
+    if (act.dataset.act === 'json') { await copy(JSON.stringify(payload, null, 2)); download(`${current.findings[0].assetId}-${current.findings[0].cve}.jira.json`, JSON.stringify(payload, null, 2), 'application/json'); markTicketed(); toast('Payload copied and downloaded. Post it with: node pipeline/jira.js file.json'); }
     if (act.dataset.act === 'open') {
-      const url = current.mode === 'jira' ? R.jiraCreateUrl(t, state.jira) : R.githubIssueUrl(t, state.jira.githubRepo);
-      window.open(url, '_blank', 'noopener');
+      // A real link (not window.open) so it works inside sandboxed frames too.
+      act.href = ticketUrl(t);
       markTicketed();
       toast('Opened prefilled ' + (current.mode === 'jira' ? 'Jira' : 'GitHub') + ' form in a new tab');
     }
@@ -694,13 +698,14 @@
     modal.innerHTML = `<div class="modal"><div class="modal-head"><div><h2>${list.length} ${tier} tickets</h2><div class="muted" style="font-size:12.5px">One ticket per finding, ready for Jira's bulk create endpoint.</div></div><button class="icon-btn" data-close aria-label="Close">✕</button></div>
       <div class="modal-body"><table><tbody>${list.map((f) => `<tr><td>${tierBadge(f.tier)}</td><td class="mono">${esc(f.cve)}</td><td>${esc(f.assetName)}</td><td>${countdown(f)}</td></tr>`).join('')}</tbody></table>
         <div class="note">Post with <span class="mono">node pipeline/jira.js bulk.json</span>, or: <span class="mono">curl -u "$JIRA_EMAIL:$JIRA_API_TOKEN" -H 'Content-Type: application/json' -X POST ${esc(base)}/rest/api/2/issue/bulk -d @bulk.json</span></div></div>
-      <div class="modal-foot"><span></span><div class="btn-row"><button class="btn primary" id="bulkDl">Download bulk payload</button></div></div></div>`;
+      <div class="modal-foot"><span></span><div class="btn-row"><button class="btn primary" id="bulkDl">Copy / download bulk payload</button></div></div></div>`;
     modal.classList.add('open');
     document.getElementById('bulkDl').addEventListener('click', () => {
+      copy(body);
       download(`assetpatch-${tier}-bulk.json`, body, 'application/json');
       for (const f of list) state.tickets[f.id] = { at: Date.now(), via: 'bulk' };
       LS.set('tickets', state.tickets);
-      toast('Bulk payload downloaded');
+      toast('Bulk payload copied and downloaded');
     });
   }
 
