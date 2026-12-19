@@ -13,6 +13,26 @@
     return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p;
   }
 
+  /* Smooth path through points (Catmull-Rom converted to cubic Bezier, clamped to avoid overshoot). */
+  function smoothPath(pts) {
+    if (pts.length < 3) return pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+    const ys = pts.map((p) => p[1]);
+    const lo = Math.min(...ys);
+    const hi = Math.max(...ys);
+    const cl = (v) => Math.max(lo, Math.min(hi, v));
+    let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1] || pts[i];
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const p3 = pts[i + 2] || p2;
+      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, cl(p1[1] + (p2[1] - p0[1]) / 6)];
+      const c2 = [p2[0] - (p3[0] - p1[0]) / 6, cl(p2[1] - (p3[1] - p1[1]) / 6)];
+      d += ` C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+    }
+    return d;
+  }
+
   function sparkline(points, opts) {
     const o = Object.assign({ w: 120, h: 34, color: css('--accent'), fill: true }, opts);
     if (!points.length) return '';
@@ -21,10 +41,10 @@
     const max = Math.max(...vs);
     const span = max - min || 1;
     const xy = points.map((p, i) => [(i / (points.length - 1 || 1)) * o.w, o.h - 2 - ((p.v - min) / span) * (o.h - 4)]);
-    const d = xy.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+    const d = smoothPath(xy);
     const id = 'g' + Math.random().toString(36).slice(2, 8);
     return `<svg class="spark" width="${o.w}" height="${o.h}" viewBox="0 0 ${o.w} ${o.h}" aria-hidden="true">
-      <defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${o.color}" stop-opacity="0.35"/><stop offset="1" stop-color="${o.color}" stop-opacity="0"/></linearGradient></defs>
+      <defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${o.color}" stop-opacity="0.25"/><stop offset="1" stop-color="${o.color}" stop-opacity="0"/></linearGradient></defs>
       ${o.fill ? `<path d="${d} L ${o.w} ${o.h} L 0 ${o.h} Z" fill="url(#${id})"/>` : ''}
       <path d="${d}" fill="none" stroke="${o.color}" stroke-width="1.6" stroke-linejoin="round"/>
     </svg>`;
@@ -65,13 +85,13 @@
     for (const s of series) {
       const y = s.axis === 'right' ? yR : yL;
       const pts = s.points.map((p) => [x(p.t), y(p.v)]);
-      const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+      const d = s.step ? pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ') : smoothPath(pts);
       if (s.area) {
         const id = 'a' + Math.random().toString(36).slice(2, 8);
-        g += `<defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${s.color}" stop-opacity="0.32"/><stop offset="1" stop-color="${s.color}" stop-opacity="0.02"/></linearGradient></defs>`;
+        g += `<defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${s.color}" stop-opacity="0.18"/><stop offset="1" stop-color="${s.color}" stop-opacity="0.02"/></linearGradient></defs>`;
         g += `<path d="${d} L ${pts[pts.length - 1][0]} ${o.pad.t + H} L ${pts[0][0]} ${o.pad.t + H} Z" fill="url(#${id})"/>`;
       }
-      g += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2" ${s.dash ? 'stroke-dasharray="5 4"' : ''} stroke-linejoin="round"/>`;
+      g += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="1.8" ${s.dash ? 'stroke-dasharray="5 4"' : ''} stroke-linejoin="round"/>`;
       const last = pts[pts.length - 1];
       g += `<circle cx="${last[0]}" cy="${last[1]}" r="3.5" fill="${s.color}"/>`;
     }
@@ -149,5 +169,5 @@
     return `<svg viewBox="0 0 ${o.w} ${o.h}" width="100%">${g}</svg>`;
   }
 
-  root.Charts = { esc, css, sparkline, timeChart, donut, hStack, vBars, niceMax, fmtDay };
+  root.Charts = { esc, css, smoothPath, sparkline, timeChart, donut, hStack, vBars, niceMax, fmtDay };
 })(window);

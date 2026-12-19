@@ -22,6 +22,8 @@
     jira: LS.get('jira', { baseUrl: '', projectKey: 'SEC', projectId: '', issueType: 'Task', issueTypeId: '', githubRepo: 'hackershmave1/assetpatch' }),
   };
 
+  const ICON = {"alert": "<path d=\"M12 3l10 18H2L12 3z\"/><path d=\"M12 10v4M12 17.5h.01\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "check": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12l3 3 5-6\"/>", "zap": "<path d=\"M13 2L4 14h7l-1 8 9-12h-7l1-8z\"/>", "trend": "<path d=\"M3 17l6-6 4 4 8-8\"/><path d=\"M15 7h6v6\"/>", "globe": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18\"/>"};
+  const icon = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
   const TIER_COLOR = (t) => css('--' + t.toLowerCase());
   const REACH_COLOR = { internet_unauth: '#ef4444', internet_auth: '#f97316', vpn: '#a855f7', internal: '#3b82f6', isolated: '#64748b' };
   const STATE_COLOR = { breached: '#ef4444', at_risk: '#f59e0b', on_track: '#22c55e' };
@@ -106,8 +108,24 @@
     });
   }
 
-  function setActiveTab(name) {
-    document.querySelectorAll('.tabs a').forEach((a) => a.classList.toggle('active', a.dataset.tab === name));
+  const CRUMB = { overview: 'Dashboard', queue: 'Patch queue', 'queue-p0': 'Emergencies', assets: 'Assets', sla: 'SLA & risk' };
+  function setActiveTab(name, sub) {
+    document.querySelectorAll('.nav a[data-tab]').forEach((a) => a.classList.toggle('active', a.dataset.tab === name));
+    document.getElementById('crumbs').innerHTML = `<span>AssetPatch</span><span>›</span>${sub ? `<a href="#assets">${esc(CRUMB[name])}</a><span>›</span><b>${esc(sub)}</b>` : `<b>${esc(CRUMB[name] || '')}</b>`}`;
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('scrim').classList.remove('open');
+  }
+
+  function renderCounts() {
+    const p0 = queue.filter((f) => f.tier === 'P0').length;
+    document.getElementById('navQueue').textContent = queue.length;
+    const n = document.getElementById('navP0');
+    n.textContent = p0 || '';
+    n.style.display = p0 ? '' : 'none';
+    document.getElementById('navAssets').textContent = snap.assets.length;
+    const b = document.getElementById('bellCount');
+    b.textContent = p0 || '';
+    b.style.display = p0 ? '' : 'none';
   }
 
   function sampleBanner() {
@@ -131,12 +149,12 @@
     const kevInet = new Set(open.filter((f) => f.kev && S.REACHABILITY[f.reachability].internet).map((f) => f.assetId));
 
     const kpis = [
-      { label: 'Emergencies open (P0)', value: p0.length, sub: `${p0.filter((f) => f.sla.state === 'breached').length} past the 24h SLA`, alert: p0.length > 0 },
-      { label: 'SLA breached', value: breached.length, sub: `of ${open.length} open findings`, alert: breached.length > 0 },
-      { label: 'SLA compliance, 30 days', value: c30.rate == null ? 'n/a' : pct(c30.rate, 0), sub: `${c30.met} of ${c30.closed} closed in time`, good: c30.rate >= 0.9 },
-      { label: 'MTTR, internet-facing KEV', value: hrs(mttrInet), sub: 'target 24h', good: mttrInet != null && mttrInet <= 24 },
-      { label: 'Open risk', value: riskNow.toFixed(0), sub: `<span class="${delta > 0 ? 'up' : 'down'}">${delta > 0 ? '▲' : '▼'} ${pct(Math.abs(delta), 0)}</span> vs 30 days ago`, spark: series.slice(-30).map((p) => ({ t: p.t, v: p.risk })) },
-      { label: 'Internet assets with KEV', value: kevInet.size, sub: kevInet.size ? 'actively exploited bugs, reachable' : 'none exposed', alert: kevInet.size > 0 },
+      { icon: 'alert', label: 'Emergencies open (P0)', value: p0.length, sub: `${p0.filter((f) => f.sla.state === 'breached').length} past the 24h SLA`, alert: p0.length > 0 },
+      { icon: 'clock', label: 'SLA breached', value: breached.length, sub: `of ${open.length} open findings`, alert: breached.length > 0 },
+      { icon: 'check', label: 'SLA compliance, 30 days', value: c30.rate == null ? 'n/a' : pct(c30.rate, 0), sub: `${c30.met} of ${c30.closed} closed in time`, good: c30.rate >= 0.9 },
+      { icon: 'zap', label: 'MTTR, internet-facing KEV', value: hrs(mttrInet), sub: 'target 24h', good: mttrInet != null && mttrInet <= 24 },
+      { icon: 'trend', label: 'Open risk', value: riskNow.toFixed(0), sub: `<span class="${delta > 0 ? 'up' : 'down'}">${delta > 0 ? '▲' : '▼'} ${pct(Math.abs(delta), 0)}</span> vs 30 days ago`, spark: series.slice(-30).map((p) => ({ t: p.t, v: p.risk })) },
+      { icon: 'globe', label: 'Internet assets with KEV', value: kevInet.size, sub: kevInet.size ? 'actively exploited bugs, reachable' : 'none exposed', alert: kevInet.size > 0 },
     ];
 
     const top = open.slice(0, 6);
@@ -147,7 +165,7 @@
       ${sampleBanner()}
       <div class="page-head"><div><h1>Patch gap overview</h1><p>KEV first, then EPSS, weighted by how reachable each asset really is. ${open.length} open findings across ${snap.assets.length} assets.</p></div>
         <div class="btn-row"><button class="btn" data-bulk="P0">Tickets for all P0</button><a class="btn primary" href="#queue">Open patch queue →</a></div></div>
-      <div class="grid g-kpi">${kpis.map((k) => `<div class="card kpi ${k.alert ? 'alert' : ''} ${k.good ? 'good' : ''}"><div class="label">${k.label}</div><div class="value">${k.value}</div><div class="sub">${k.sub}</div>${k.spark ? C.sparkline(k.spark, { w: 90, h: 30, color: css('--accent') }) : ''}</div>`).join('')}</div>
+      <div class="grid g-kpi">${kpis.map((k) => `<div class="card kpi with-ico ${k.alert ? 'alert' : ''} ${k.good ? 'good' : ''}"><div class="ico">${icon(k.icon)}</div><div class="label">${k.label}</div><div class="value">${k.value}</div><div class="sub">${k.sub}</div>${k.spark ? C.sparkline(k.spark, { w: 70, h: 26, color: css('--accent') }) : ''}</div>`).join('')}</div>
 
       <div class="grid g-21" style="margin-top:16px">
         <div class="card"><div class="card-head"><div><h2>Do these first</h2><p>Highest tier, then highest risk, then nearest deadline.</p></div><a href="#queue">All ${open.length} →</a></div>
@@ -344,8 +362,8 @@
     return list;
   }
 
-  function renderQueue() {
-    setActiveTab('queue');
+  function renderQueue(tab) {
+    setActiveTab(tab || (state.queueFilter.tier === 'P0' ? 'queue-p0' : 'queue'));
     const f = state.queueFilter;
     const owners = [...new Set(snap.assets.map((a) => a.owner))];
     const list = filteredQueue();
@@ -381,6 +399,7 @@
     const bind = (id, key, ev, fn) => document.getElementById(id).addEventListener(ev || 'change', (e) => { state.queueFilter[key] = fn ? fn(e.target) : e.target.value; renderQueue(); if (id === 'fq') { const el = document.getElementById('fq'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); } });
     bind('fq', 'q', 'input');
     bind('ft', 'tier');
+    document.getElementById('ft').addEventListener('change', () => { if (location.hash === '#queue-p0') history.replaceState(null, '', '#queue'); });
     bind('fo', 'owner');
     bind('fr', 'reach');
     bind('fk', 'kevOnly', 'change', (t) => t.checked);
@@ -460,8 +479,8 @@
   }
 
   function renderAsset(id) {
-    setActiveTab('assets');
     const a = assetsById[id];
+    setActiveTab('assets', a ? a.name : id);
     if (!a) { app.innerHTML = `<div class="empty">No asset called ${esc(id)}. <a href="#assets">Back to assets</a></div>`; return; }
     const b = byAsset[id];
     const o = a.observability || {};
@@ -477,7 +496,6 @@
     ];
     const vulnComponents = new Set(b.open.map((f) => f.component));
     app.innerHTML = `
-      <div class="crumb"><a href="#assets">Assets</a> / ${esc(a.id)}</div>
       <div class="detail-head"><div><h1 style="font-size:22px">${esc(a.name)}</h1>
         <div class="dim">${esc(a.vendor || '')} ${esc(a.product || '')} · ${esc(a.type)} · owner ${esc(teamName(a.owner))}</div>
         <div class="badges">${b.worst ? tierBadge(b.worst) : '<span class="pill">no open findings</span>'}${reachBadge(reach)}<span class="pill">${esc(a.env)}</span><span class="pill">criticality: ${esc(a.criticality)}</span><span class="pill"><span class="health ${o.status === 'degraded' ? 'degraded' : ''}"></span>&nbsp;${esc(o.status || 'n/a')}</span><span class="pill">telemetry: ${esc(o.provider || 'n/a')}</span></div></div>
@@ -775,7 +793,18 @@
     if (as) { location.hash = '#asset/' + as.dataset.asset; }
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('open')) { modal.classList.remove('open'); route(); } });
-  document.getElementById('settingsBtn').addEventListener('click', () => { current = null; openSettings(); });
+  document.getElementById('settingsBtn').addEventListener('click', (e) => { e.preventDefault(); current = null; openSettings(); });
+  document.getElementById('navToggle').addEventListener('click', () => { document.getElementById('sidebar').classList.add('open'); document.getElementById('scrim').classList.add('open'); });
+  document.getElementById('scrim').addEventListener('click', () => { document.getElementById('sidebar').classList.remove('open'); document.getElementById('scrim').classList.remove('open'); });
+  const gs = document.getElementById('globalSearch');
+  gs.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    state.queueFilter = Object.assign({}, state.queueFilter, { q: gs.value, tier: '' });
+    if (location.hash === '#queue') renderQueue(); else location.hash = '#queue';
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && !e.target.matches('input, textarea, select')) { e.preventDefault(); gs.focus(); }
+  });
   document.getElementById('themeBtn').addEventListener('click', () => {
     const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
     document.documentElement.dataset.theme = cur === 'light' ? 'dark' : 'light';
@@ -787,6 +816,8 @@
   function route() {
     const h = location.hash.replace(/^#/, '') || 'overview';
     tip.style.display = 'none';
+    renderCounts();
+    if (h === 'queue-p0') { state.queueFilter.tier = 'P0'; renderQueue('queue-p0'); return; }
     if (h.startsWith('asset/')) renderAsset(decodeURIComponent(h.slice(6)));
     else if (h === 'queue') renderQueue();
     else if (h === 'assets') renderAssets();
