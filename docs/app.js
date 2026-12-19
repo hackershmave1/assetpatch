@@ -147,14 +147,17 @@
     const risk30 = series[series.length - 31].risk;
     const delta = risk30 ? (riskNow - risk30) / risk30 : 0;
     const kevInet = new Set(open.filter((f) => f.kev && S.REACHABILITY[f.reachability].internet).map((f) => f.assetId));
+    const removed30 = scored.filter((f) => f.status === 'fixed' && Date.parse(f.fixedAt) > now - 30 * S.DAY);
+    const removedRisk = removed30.reduce((s, f) => s + f.risk, 0);
+    const trend = risk30 ? `<b class="${delta > 0 ? 'bad' : 'ok'}">${delta > 0 ? '▲' : '▼'} ${pct(Math.abs(delta), 0)}</b> open risk vs 30 days ago` : 'no open risk 30 days ago';
 
     const kpis = [
-      { icon: 'alert', label: 'Emergencies open (P0)', value: p0.length, sub: `${p0.filter((f) => f.sla.state === 'breached').length} past the 24h SLA`, alert: p0.length > 0 },
+      { icon: 'alert', label: 'P0 emergencies', value: p0.length, sub: `${p0.filter((f) => f.sla.state === 'breached').length} past the 24h SLA`, alert: p0.length > 0 },
       { icon: 'clock', label: 'SLA breached', value: breached.length, sub: `of ${open.length} open findings`, alert: breached.length > 0 },
-      { icon: 'check', label: 'SLA compliance, 30 days', value: c30.rate == null ? 'n/a' : pct(c30.rate, 0), sub: `${c30.met} of ${c30.closed} closed in time`, good: c30.rate >= 0.9 },
-      { icon: 'zap', label: 'MTTR, internet-facing KEV', value: hrs(mttrInet), sub: 'target 24h', good: mttrInet != null && mttrInet <= 24 },
-      { icon: 'trend', label: 'Open risk', value: riskNow.toFixed(0), sub: `<span class="${delta > 0 ? 'up' : 'down'}">${delta > 0 ? '▲' : '▼'} ${pct(Math.abs(delta), 0)}</span> vs 30 days ago`, spark: series.slice(-30).map((p) => ({ t: p.t, v: p.risk })) },
-      { icon: 'globe', label: 'Internet assets with KEV', value: kevInet.size, sub: kevInet.size ? 'actively exploited bugs, reachable' : 'none exposed', alert: kevInet.size > 0 },
+      { icon: 'check', label: 'SLA met, 30 days', value: c30.rate == null ? 'n/a' : pct(c30.rate, 0), sub: `${c30.met} of ${c30.closed} closed in time`, good: c30.rate >= 0.9 },
+      { icon: 'zap', label: 'MTTR, internet KEV', value: hrs(mttrInet), sub: mttrInet != null && mttrInet > 24 ? `<b class="bad">${hrs(mttrInet - 24)} over</b> the 24h target` : 'within the 24h target', good: mttrInet != null && mttrInet <= 24, miss: mttrInet != null && mttrInet > 24 },
+      { icon: 'trend', label: 'Risk removed, 30 days', value: removedRisk.toFixed(0), sub: `${removed30.length} fixes · ${trend}`, good: removedRisk > 0 },
+      { icon: 'globe', label: 'KEV on internet assets', value: kevInet.size, sub: kevInet.size ? 'assets exposed to exploited bugs' : 'none exposed', alert: kevInet.size > 0 },
     ];
 
     const top = open.slice(0, 6);
@@ -165,28 +168,28 @@
       ${sampleBanner()}
       <div class="page-head"><div><h1>Patch gap overview</h1><p>KEV first, then EPSS, weighted by how reachable each asset really is. ${open.length} open findings across ${snap.assets.length} assets.</p></div>
         <div class="btn-row"><button class="btn" data-bulk="P0">Tickets for all P0</button><a class="btn primary" href="#queue">Open patch queue →</a></div></div>
-      <div class="grid g-kpi">${kpis.map((k) => `<div class="card kpi with-ico ${k.alert ? 'alert' : ''} ${k.good ? 'good' : ''}"><div class="ico">${icon(k.icon)}</div><div class="label">${k.label}</div><div class="value">${k.value}</div><div class="sub">${k.sub}</div>${k.spark ? C.sparkline(k.spark, { w: 70, h: 26, color: css('--accent') }) : ''}</div>`).join('')}</div>
+      <div class="grid g-kpi">${kpis.map((k) => `<div class="card kpi with-ico ${k.alert || k.miss ? 'alert' : ''} ${k.miss ? 'miss' : ''} ${k.good ? 'good' : ''}"><div class="ico">${icon(k.icon)}</div><div class="label" title="${esc(k.label)}">${k.label}</div><div class="value">${k.value}</div><div class="sub">${k.sub}</div>${k.spark ? C.sparkline(k.spark, { w: 70, h: 26, color: css('--accent') }) : ''}</div>`).join('')}</div>
 
-      <div class="grid g-21" style="margin-top:16px">
+      <div class="grid g-21 top" style="margin-top:16px">
         <div class="card"><div class="card-head"><div><h2>Do these first</h2><p>Highest tier, then highest risk, then nearest deadline.</p></div><a href="#queue">All ${open.length} →</a></div>
           <div class="actions">${top.map((f) => `
             <div class="action">${tierBadge(f.tier)}
-              <div><div class="t"><a href="#asset/${esc(f.assetId)}">${esc(f.assetName)}</a> · <span class="mono">${esc(f.cve)}</span> ${kevBadge(f)}</div>
+              <div><div class="t"><a href="#asset/${esc(f.assetId)}">${esc(f.assetName)}</a><span class="cve-line"><span class="mono">${esc(f.cve)}</span>${kevBadge(f)}</span></div>
                 <div class="s">${esc(f.component)} ${esc(f.installed)} → ${esc(f.fixed || 'patched')} · ${reachBadge(f.reachability)} · EPSS ${pct(f.epss)} · risk ${f.risk.toFixed(0)}</div></div>
               ${countdown(f)}${ticketBtn(f, true)}</div>`).join('') || '<div class="empty">Nothing open. Nice.</div>'}</div></div>
         <div class="card"><div class="card-head"><div><h2>From noise to a queue</h2><p>How KEV, EPSS and reachability shrink the work.</p></div></div>${funnel()}</div>
       </div>
 
-      <div class="grid g-2" style="margin-top:16px">
-        <div class="card"><div class="card-head"><div><h2>Priority matrix</h2><p>Exploit likelihood vs. how reachable the asset is. Top right is the emergency zone.</p></div></div>${matrix()}
+      <div class="grid g-2 top" style="margin-top:16px">
+        <div class="card"><div class="card-head"><div><h2>Priority matrix</h2><p>Exploit likelihood vs. how reachable the asset is. The shaded top-right corner is "patch now"; bottom right is likely exploited but hard to reach, so it can be scheduled.</p></div></div>${matrix()}
           <div class="legend">${S.TIER_KEYS.map((t) => `<span><i style="background:${TIER_COLOR(t)}"></i>${t} ${S.TIERS[t].label}</span>`).join('')}<span><i style="background:transparent;border:2px solid ${css('--kev')}"></i>On KEV</span><span>Size = criticality</span></div></div>
         <div class="card"><div class="card-head"><div><h2>Exposure map</h2><p>Every asset placed by how an attacker reaches it, colored by its worst open finding. Click to drill in.</p></div></div>${topology()}</div>
       </div>
 
-      <div class="grid g-2" style="margin-top:16px">
+      <div class="grid g-2 top" style="margin-top:16px">
         <div class="card"><div class="card-head"><div><h2>Risk burndown, 60 days</h2><p>Sum of open risk using today's scores. Each drop is a patch landing.</p></div></div>
-          ${C.timeChart([{ name: 'Open risk', color: css('--accent'), area: true, points: series.map((p) => ({ t: p.t, v: p.risk })) }], { yFmt: (v) => v.toFixed(0) })}
-          <div class="card-foot">Down ${pct(Math.max(0, -delta), 0)} in 30 days (${risk30.toFixed(0)} → ${riskNow.toFixed(0)}). <a href="#sla">SLA and risk detail →</a></div></div>
+          ${C.timeChart([{ name: 'Open risk', color: css('--accent'), area: true, step: true, points: series.map((p) => ({ t: p.t, v: p.risk })) }], { yFmt: (v) => v.toFixed(0) })}
+          <div class="card-foot">${removed30.length} fixes removed ${removedRisk.toFixed(0)} risk points in 30 days. Open risk ${risk30 ? (delta > 0 ? 'rose' : 'fell') + ' ' + pct(Math.abs(delta), 0) + ' (' + risk30.toFixed(0) + ' → ' + riskNow.toFixed(0) + ')' : 'is ' + riskNow.toFixed(0)}${delta > 0 ? ' because new KEV findings arrived faster than fixes' : ''}. <a href="#sla">SLA and risk detail →</a></div></div>
         <div class="card"><div class="card-head"><div><h2>Biggest wins first</h2><p>Each bar is one open finding in queue order; the line is the share of open risk removed.</p></div></div>${paretoChart(pareto)}
           <div class="card-foot"><b>${n80} patch${n80 === 1 ? '' : 'es'}</b> remove 80% of open risk.</div></div>
       </div>
@@ -206,27 +209,15 @@
     const reachable = exploitable.filter((f) => f.reachability !== 'isolated' && f.codeReachable !== false);
     const now = open.filter((f) => f.tier === 'P0' || f.tier === 'P1');
     const stages = [
-      { label: 'CVEs scored by EPSS today', n: snap.meta.epss.totalCves, note: snap.meta.epss.live ? 'global' : 'sample feed' },
+      { label: snap.meta.epss.live ? 'CVEs scored by EPSS today' : 'CVEs in the sample EPSS feed', n: snap.meta.epss.totalCves },
       { label: 'Open findings on your assets', n: open.length },
       { label: `On KEV or EPSS ≥ ${pct(t, 0)}`, n: exploitable.length },
-      { label: 'Reachable (not isolated or mitigated)', n: reachable.length },
-      { label: 'Patch now: P0 + P1', n: now.length, strong: true },
+      { label: 'Reachable, not mitigated', n: reachable.length },
+      { label: 'Patch now (P0 + P1)', n: now.length, hot: true },
     ];
-    const max = Math.log10(Math.max(...stages.map((s) => s.n)) + 1) || 1;
-    const W = 460;
-    const rowH = 46;
-    let g = '';
-    stages.forEach((s, i) => {
-      const w = Math.max(40, (Math.log10(s.n + 1) / max) * W);
-      const x = (W - w) / 2 + 10;
-      const y = i * rowH;
-      const col = s.strong ? css('--p0') : i === 0 ? css('--muted') : css('--accent');
-      g += `<rect x="${x}" y="${y + 4}" width="${w}" height="${rowH - 12}" rx="8" fill="${col}" opacity="${s.strong ? 0.95 : 0.25 + i * 0.15}"/>`;
-      g += `<text x="${W / 2 + 10}" y="${y + rowH / 2 + 2}" text-anchor="middle" class="label-strong" style="font-size:15px">${s.n.toLocaleString()}</text>`;
-      g += `<text x="${W / 2 + 10}" y="${y + rowH / 2 + 16}" text-anchor="middle" class="label-2" style="font-size:10.5px">${esc(s.label)}${s.note ? ' (' + esc(s.note) + ')' : ''}</text>`;
-    });
-    return `<svg viewBox="0 0 ${W + 20} ${stages.length * rowH}" width="100%">${g}</svg>
-      <div class="card-foot">Raise or lower the EPSS threshold at the top to resize the queue.</div>`;
+    const max = Math.log10(Math.max(...stages.map((x) => x.n)) + 1) || 1;
+    return `<div class="funnel">${stages.map((x) => `<div class="row"><div class="bar ${x.hot ? 'hot' : ''}" style="width:${Math.max(30, (Math.log10(x.n + 1) / max) * 100)}%" title="${esc(x.label)}">${esc(x.label)}</div><div class="n">${x.n.toLocaleString()}</div></div>`).join('')}</div>
+      <div class="card-foot">Move the EPSS threshold at the top to resize the queue.</div>`;
   }
 
   function matrix() {
@@ -243,8 +234,6 @@
     const topY = pad.t;
     const midY = pad.t + ih * 0.4;
     g += `<rect x="${tx}" y="${topY}" width="${pad.l + iw - tx}" height="${midY - topY}" fill="${css('--p0')}" opacity="0.08"/>`;
-    g += `<text x="${pad.l + iw - 6}" y="${topY + 14}" text-anchor="end" style="fill:${css('--p0')};font-weight:600">Patch now</text>`;
-    g += `<text x="${pad.l + iw - 6}" y="${pad.t + ih - 8}" text-anchor="end" class="label-2">Likely exploited, hard to reach: schedule</text>`;
     bands.forEach((b, i) => {
       const y = pad.t + ih - ((i + 1) / bands.length) * ih;
       g += `<line class="grid-line" x1="${pad.l}" x2="${pad.l + iw}" y1="${y}" y2="${y}"/>`;
@@ -254,7 +243,7 @@
       g += `<line class="grid-line" x1="${lx(v)}" x2="${lx(v)}" y1="${pad.t}" y2="${pad.t + ih}"/><text x="${lx(v)}" y="${H - 14}" text-anchor="middle">${v >= 0.01 ? v * 100 + '%' : v * 100 + '%'}</text>`;
     });
     g += `<text x="${pad.l + iw / 2}" y="${H - 1}" text-anchor="middle">EPSS: probability of exploitation in the next 30 days (log scale)</text>`;
-    g += `<line x1="${tx}" x2="${tx}" y1="${pad.t}" y2="${pad.t + ih}" stroke="${css('--accent')}" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${tx + 4}" y="${pad.t + ih - 22}" style="fill:${css('--accent')}">threshold ${pct(state.threshold, 0)}</text>`;
+    g += `<line x1="${tx}" x2="${tx}" y1="${pad.t}" y2="${pad.t + ih}" stroke="${css('--accent')}" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${tx - 6}" y="${pad.t + 12}" text-anchor="end" style="fill:${css('--accent-ink')}">EPSS threshold ${pct(state.threshold, 0)}</text>`;
     const counts = {};
     const pts = queue.slice().sort((a, b) => S.TIERS[b.tier].order - S.TIERS[a.tier].order);
     for (const f of pts) {
@@ -278,34 +267,15 @@
       { key: 'internal', title: 'Internal', gate: 'segmentation' },
       { key: 'isolated', title: 'Isolated', gate: 'air gap' },
     ];
-    const W = 640;
-    const srcW = 70;
-    const laneW = (W - srcW - 10) / lanes.length;
-    const nodeH = 24;
-    const per = lanes.map((l) => snap.assets.filter((a) => S.reachabilityOf(a) === l.key));
-    const maxN = Math.max(...per.map((p) => p.length));
-    const H = 70 + maxN * (nodeH + 6) + 10;
-    let g = '';
-    // attacker
-    g += `<g><circle cx="${srcW / 2}" cy="${H / 2 - 10}" r="22" fill="${css('--panel-2')}" stroke="${css('--line')}"/><text x="${srcW / 2}" y="${H / 2 - 6}" text-anchor="middle" class="label-strong" style="font-size:16px">⚠</text><text x="${srcW / 2}" y="${H / 2 + 26}" text-anchor="middle" class="label-2">Attacker</text></g>`;
-    lanes.forEach((l, i) => {
-      const x = srcW + 10 + i * laneW;
-      const strength = S.REACHABILITY[l.key].factor;
-      g += `<rect x="${x + 3}" y="6" width="${laneW - 6}" height="${H - 12}" rx="10" fill="${REACH_COLOR[l.key]}" fill-opacity="0.06" stroke="${REACH_COLOR[l.key]}" stroke-opacity="0.35"/>`;
-      g += `<text x="${x + laneW / 2}" y="24" text-anchor="middle" class="label-strong">${esc(l.title)}</text>`;
-      g += `<text x="${x + laneW / 2}" y="39" text-anchor="middle" class="label-2">via ${esc(l.gate)} · ×${strength}</text>`;
-      // attack path
-      g += `<path d="M ${srcW / 2 + 22} ${H / 2 - 10} C ${srcW + 10} ${H / 2 - 10}, ${x - 10} 50, ${x + 6} 50" fill="none" stroke="${REACH_COLOR[l.key]}" stroke-opacity="${0.25 + strength * 0.7}" stroke-width="${1 + strength * 3}" ${l.key === 'isolated' ? 'stroke-dasharray="2 6"' : l.key === 'internal' || l.key === 'vpn' ? 'stroke-dasharray="6 4"' : ''}/>`;
-      per[i].forEach((a, j) => {
-        const b = byAsset[a.id];
-        const y = 56 + j * (nodeH + 6);
-        const col = b.worst ? TIER_COLOR(b.worst) : css('--ok');
-        const label = a.id.length > 16 ? a.id.slice(0, 15) + '…' : a.id;
-        const tip = `${a.name}|${b.open.length} open · worst ${b.worst || 'none'} · risk ${b.risk.toFixed(0)}`;
-        g += `<g class="node" data-asset="${esc(a.id)}" data-tip="${esc(tip)}"><rect x="${x + 9}" y="${y}" width="${laneW - 18}" height="${nodeH}" rx="6" fill="${css('--panel-2')}" stroke="${css('--line')}"/><rect x="${x + 9}" y="${y}" width="5" height="${nodeH}" rx="2" fill="${col}"/><text x="${x + 19}" y="${y + 16}" class="label-2" style="font-size:10.5px">${esc(label)}</text>${b.open.length ? `<text x="${x + laneW - 14}" y="${y + 16}" text-anchor="end" style="fill:${col};font-weight:700;font-size:10.5px">${b.open.length}</text>` : ''}</g>`;
-      });
-    });
-    return `<svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg>`;
+    return `<div class="lanes">${lanes.map((l) => {
+      const list = snap.assets.filter((a) => S.reachabilityOf(a) === l.key).sort((x, y) => byAsset[y.id].risk - byAsset[x.id].risk);
+      return `<div class="lane"><h4><i style="background:${REACH_COLOR[l.key]}"></i>${esc(l.title)}</h4><div class="gate">via ${esc(l.gate)} · risk ×${S.REACHABILITY[l.key].factor}</div>
+        ${list.map((a) => {
+          const b = byAsset[a.id];
+          const col = b.worst ? TIER_COLOR(b.worst) : css('--ok');
+          return `<button class="chip-asset" data-asset="${esc(a.id)}" data-tip="${esc(a.name + '|' + b.open.length + ' open · worst ' + (b.worst || 'none') + ' · risk ' + b.risk.toFixed(0))}"><i style="background:${col}"></i><span class="nm">${esc(a.id)}</span>${b.open.length ? `<b style="color:${col}">${b.open.length}</b>` : ''}</button>`;
+        }).join('')}</div>`;
+    }).join('')}</div>`;
   }
 
   function paretoChart(pareto) {
@@ -342,7 +312,7 @@
       .map((o) => ({ label: teamName(o), owner: o, parts: S.TIER_KEYS.map((t) => ({ label: t, value: queue.filter((f) => f.owner === o && f.tier === t).length, color: TIER_COLOR(t) })) }))
       .filter((r) => r.parts.some((p) => p.value))
       .sort((a, b) => b.parts[0].value * 100 + b.parts[1].value * 10 + b.parts[2].value - (a.parts[0].value * 100 + a.parts[1].value * 10 + a.parts[2].value));
-    return C.hStack(rows, { w: 620, labelW: 170 }) + `<div class="legend">${S.TIER_KEYS.map((t) => `<span><i style="background:${TIER_COLOR(t)}"></i>${t}</span>`).join('')}</div>`;
+    return C.hStack(rows, { w: 560, labelW: 160, rowH: 28 }) + `<div class="legend">${S.TIER_KEYS.map((t) => `<span><i style="background:${TIER_COLOR(t)}"></i>${t}</span>`).join('')}</div>`;
   }
 
   /* ---------- QUEUE ---------- */
@@ -382,18 +352,16 @@
           <label>Sort <select id="fs">${[['priority', 'Priority'], ['risk', 'Risk'], ['epss', 'EPSS'], ['due', 'Due date']].map(([v, l]) => `<option ${f.sort === v ? 'selected' : ''} value="${v}">${l}</option>`).join('')}</select></label>
         </div>
         <div class="table-wrap"><table>
-          <thead><tr><th>#</th><th>Tier</th><th>Finding</th><th>Asset</th><th>Reachability</th><th class="num">EPSS</th><th class="num">CVSS</th><th>Risk</th><th>SLA</th><th></th></tr></thead>
+          <thead><tr><th>#</th><th>Tier</th><th>Finding</th><th>Asset</th><th class="num">EPSS · CVSS</th><th>Risk</th><th>SLA</th><th></th></tr></thead>
           <tbody>${list.map((x, i) => `
             <tr class="row-link" data-asset="${esc(x.assetId)}">
               <td class="muted">${i + 1}</td><td>${tierBadge(x.tier)}</td>
-              <td class="finding-cell"><span class="mono">${esc(x.cve)}</span> ${kevBadge(x)}<div class="sub-line">${esc(x.component)} ${esc(x.installed)} → ${esc(x.fixed || '?')}${x.virtualPatch ? ' · <span class="pill">WAF virtual patch</span>' : ''}${x.codeReachable === false ? ' · <span class="pill">code path not loaded</span>' : ''}</div></td>
-              <td class="asset-cell"><b>${esc(x.assetName)}</b><div class="sub-line">${esc(x.assetId)} · ${esc(teamName(x.owner))}</div></td>
-              <td>${reachBadge(x.reachability)}</td>
-              <td class="num" data-tip="${esc('Percentile ' + (x.percentile * 100).toFixed(1))}">${pct(x.epss)}</td>
-              <td class="num">${x.cvss != null ? x.cvss.toFixed(1) : '-'}</td>
+              <td class="finding-cell"><span class="cve-line"><span class="mono">${esc(x.cve)}</span>${kevBadge(x)}</span><div class="sub-line">${esc(x.component)} ${esc(x.installed)} → ${esc(x.fixed || '?')}${x.virtualPatch ? ' · <span class="pill">WAF virtual patch</span>' : ''}${x.codeReachable === false ? ' · <span class="pill">code path not loaded</span>' : ''}</div></td>
+              <td class="asset-cell"><b>${esc(x.assetName)}</b><div class="sub-line">${reachBadge(x.reachability)} · ${esc(teamName(x.owner))}</div></td>
+              <td class="num" data-tip="${esc('EPSS percentile ' + (x.percentile * 100).toFixed(1))}">${pct(x.epss)}<div class="sub-line">CVSS ${x.cvss != null ? x.cvss.toFixed(1) : '-'}</div></td>
               <td>${riskBar(x)}</td>
-              <td>${countdown(x)}</td>
-              <td>${ticketBtn(x, true)}</td></tr>`).join('') || '<tr><td colspan="10" class="empty">No findings match these filters.</td></tr>'}</tbody>
+              <td class="sla-cell">${countdown(x)}</td>
+              <td>${ticketBtn(x, true)}</td></tr>`).join('') || '<tr><td colspan="8" class="empty">No findings match these filters.</td></tr>'}</tbody>
         </table></div>
       </div>`;
     const bind = (id, key, ev, fn) => document.getElementById(id).addEventListener(ev || 'change', (e) => { state.queueFilter[key] = fn ? fn(e.target) : e.target.value; renderQueue(); if (id === 'fq') { const el = document.getElementById('fq'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); } });
@@ -433,11 +401,11 @@
         const reach = S.reachabilityOf(a);
         const strip = S.TIER_KEYS.map((t) => { const n = b.open.filter((x) => x.tier === t).length; return n ? `<span style="flex:${n};background:${TIER_COLOR(t)}"></span>` : ''; }).join('');
         return `<div class="card asset-card" data-asset="${esc(a.id)}">
-          <div class="top"><div><div class="name">${esc(a.name)}</div><div class="meta">${esc(a.id)} · ${esc(a.vendor || '')} ${esc(a.product || '')}</div></div>${b.worst ? tierBadge(b.worst) : '<span class="pill">clean</span>'}</div>
+          <div class="top"><div><div class="name">${esc(a.name)}</div><div class="meta">${esc(a.id)} · ${esc(a.vendor && a.vendor !== 'in-house' ? a.vendor + ' ' : '')}${esc(a.product || '')}</div></div>${b.worst ? tierBadge(b.worst) : '<span class="pill">clean</span>'}</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${reachBadge(reach)}<span class="pill">${esc(a.env)}</span><span class="pill">${esc((S.CRITICALITY[a.criticality] || {}).label || a.criticality)}</span><span class="pill">${esc(teamName(a.owner))}</span></div>
-          <div class="tier-strip">${strip}</div>
+          ${strip ? `<div class="tier-strip">${strip}</div>` : ''}
           <div class="stats"><div><b>${b.open.length}</b>open</div><div><b>${b.risk.toFixed(0)}</b>risk</div><div><b>${b.open.filter((x) => x.kev).length}</b>KEV</div><div><b><span class="health ${o.status === 'degraded' ? 'degraded' : ''}"></span></b>${esc(o.status || 'n/a')}</div>
-            <div style="margin-left:auto">${o.metrics && o.metrics.rps ? C.sparkline(o.metrics.rps.slice(-24), { w: 80, h: 28, color: css('--accent') }) : ''}</div></div>
+            <div style="margin-left:auto;text-align:right">${o.metrics && o.metrics.rps ? C.sparkline(o.metrics.rps.slice(-24), { w: 80, h: 26, color: css('--accent') }) + '<div class="spark-label">traffic, 24h</div>' : ''}</div></div>
         </div>`;
       }).join('')}</div>`;
     const bind = (id, key, ev) => document.getElementById(id).addEventListener(ev || 'change', (e) => { state.assetFilter[key] = e.target.value; renderAssets(); if (id === 'aq') { const el = document.getElementById('aq'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); } });
@@ -497,12 +465,12 @@
     const vulnComponents = new Set(b.open.map((f) => f.component));
     app.innerHTML = `
       <div class="detail-head"><div><h1 style="font-size:22px">${esc(a.name)}</h1>
-        <div class="dim">${esc(a.vendor || '')} ${esc(a.product || '')} · ${esc(a.type)} · owner ${esc(teamName(a.owner))}</div>
+        <div class="dim">${esc(a.vendor && a.vendor !== 'in-house' ? a.vendor + ' ' : '')}${esc(a.product || '')} · ${esc(a.type)} · owner ${esc(teamName(a.owner))}</div>
         <div class="badges">${b.worst ? tierBadge(b.worst) : '<span class="pill">no open findings</span>'}${reachBadge(reach)}<span class="pill">${esc(a.env)}</span><span class="pill">criticality: ${esc(a.criticality)}</span><span class="pill"><span class="health ${o.status === 'degraded' ? 'degraded' : ''}"></span>&nbsp;${esc(o.status || 'n/a')}</span><span class="pill">telemetry: ${esc(o.provider || 'n/a')}</span></div></div>
         <div class="btn-row">${b.open.length ? `<button class="btn primary" data-ticket-asset="${esc(a.id)}">Create ticket for all ${b.open.length} findings</button>` : ''}</div></div>
 
       <div class="grid g-kpi" style="margin-top:16px">
-        ${[['Open findings', b.open.length, `${b.open.filter((f) => f.kev).length} on KEV`], ['Open risk', b.risk.toFixed(0), `${b.fixed.length} fixed to date`], ['SLA breached', b.open.filter((f) => f.sla.state === 'breached').length, 'of open findings'], ['Uptime', (o.uptimeDays != null ? o.uptimeDays + 'd' : 'n/a'), o.uptimeDays > 60 ? 'reboot overdue: patches may not be active' : 'since last reboot'], ['Last deploy', o.lastDeploy ? ago(o.lastDeploy) : 'n/a', o.lastDeploy ? new Date(o.lastDeploy).toLocaleDateString() : ''], ['Exploit attempts 24h', (o.exploitAttempts || []).reduce((s, x) => s + x.count24h, 0), (o.exploitAttempts || []).some((x) => !x.blocked) ? '<span class="up" style="color:var(--bad)">some unblocked</span>' : 'all blocked or none']]
+        ${[['Open findings', b.open.length, `${b.open.filter((f) => f.kev).length} on KEV`], ['Open risk', b.risk.toFixed(0), `${b.fixed.length} fixed to date`], ['SLA breached', b.open.filter((f) => f.sla.state === 'breached').length, 'of open findings'], ['Uptime', (o.uptimeDays != null ? o.uptimeDays + 'd' : 'n/a'), o.uptimeDays > 60 ? 'reboot overdue: patches may not be active' : 'since last reboot'], ['Last deploy', o.lastDeploy ? Math.round((Date.now() - o.lastDeploy) / S.DAY) + 'd ago' : 'n/a', o.lastDeploy ? new Date(o.lastDeploy).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : ''], ['Exploit attempts 24h', (o.exploitAttempts || []).reduce((s, x) => s + x.count24h, 0), (o.exploitAttempts || []).some((x) => !x.blocked) ? '<b class="bad">some not blocked</b>' : (o.exploitAttempts || []).length ? 'all blocked by the WAF' : 'none seen']]
           .map(([l, v, s], i) => `<div class="card kpi ${(i === 2 && v > 0) || (i === 5 && (o.exploitAttempts || []).some((x) => !x.blocked)) ? 'alert' : ''}"><div class="label">${l}</div><div class="value">${v}</div><div class="sub">${s}</div></div>`).join('')}
       </div>
 
@@ -524,7 +492,7 @@
         }).join('')}</div>
       </div>
 
-      <div class="grid g-2" style="margin-top:16px">
+      <div class="grid g-2 top" style="margin-top:16px">
         <div class="card"><div class="card-head"><div><h2>Exploit activity and logs</h2><p>Signals that an open finding is being targeted right now.</p></div></div>
           ${(o.exploitAttempts || []).map((x) => `<div class="attempt"><div><span class="mono">${esc(x.cve)}</span> · ${x.count24h} attempts in 24h</div><span class="state ${x.blocked ? 'at_risk' : 'breached'}">${x.blocked ? 'blocked by WAF' : 'NOT blocked'}</span></div>`).join('') || '<div class="note">No exploit attempts observed for open KEV findings on this asset.</div>'}
           <div class="logs" style="margin-top:12px">${(o.logs || []).map((l) => `<div class="${l.level}">${esc(new Date(l.t).toLocaleString())} ${l.level.toUpperCase()} ${esc(l.text)}</div>`).join('') || '<div class="info">No logs.</div>'}</div></div>
@@ -581,27 +549,27 @@
           <td class="nowrap"><span class="state breached">${r.o.filter((f) => f.sla.state === 'breached').length} breached</span> · <span class="state at_risk">${r.o.filter((f) => f.sla.state === 'at_risk').length} at risk</span> · <span class="state on_track">${r.o.filter((f) => f.sla.state === 'on_track').length} on track</span></td>
           <td class="num">${r.c.length}</td><td class="num"><b style="color:${r.rate == null ? 'inherit' : r.rate >= 0.9 ? css('--ok') : r.rate >= 0.7 ? css('--warn') : css('--bad')}">${r.rate == null ? 'n/a' : pct(r.rate, 0)}</b></td><td class="num">${hrs(r.mttr)}</td></tr>`).join('')}</tbody></table></div></div>
 
-      <div class="grid g-2" style="margin-top:16px">
-        <div class="card"><div class="card-head"><div><h2>Mean time to remediate vs. SLA</h2><p>Bars are actual MTTR; dashed lines are the SLA target.</p></div></div>
-          ${C.vBars(tierRows.map((r) => ({ label: r.t, value: r.mttr || 0, target: S.TIERS[r.t].slaHours, color: TIER_COLOR(r.t), valueLabel: r.mttr == null ? 'n/a' : hrs(r.mttr) })), { yFmt: (v) => hrs(v) })}</div>
-        <div class="card"><div class="card-head"><div><h2>Open SLA status by team</h2><p>Who is behind, and by how much.</p></div></div>${C.hStack(teamRows, { w: 600, labelW: 170 })}
+      <div class="grid g-2 top" style="margin-top:16px">
+        <div class="card"><div class="card-head"><div><h2>Time to fix, as a share of the SLA</h2><p>Mean time to remediate per tier. Over 100% means the tier misses its SLA on average.</p></div></div>
+          ${C.vBars(tierRows.map((r) => ({ label: r.t, value: r.mttr == null ? 0 : (r.mttr / S.TIERS[r.t].slaHours) * 100, target: 100, color: r.mttr != null && r.mttr > S.TIERS[r.t].slaHours ? css('--bad') : TIER_COLOR(r.t), valueLabel: r.mttr == null ? 'no data' : hrs(r.mttr) + ' / ' + hrs(S.TIERS[r.t].slaHours), title: r.mttr == null ? 'nothing closed yet' : Math.round((r.mttr / S.TIERS[r.t].slaHours) * 100) + '% of SLA' })), { yFmt: (v) => Math.round(v) + '%', yMax: Math.max(150, C.niceMax(Math.max(...tierRows.map((r) => (r.mttr == null ? 0 : (r.mttr / S.TIERS[r.t].slaHours) * 100))))) })}</div>
+        <div class="card"><div class="card-head"><div><h2>Open SLA status by team</h2><p>Who is behind, and by how much.</p></div></div>${C.hStack(teamRows, { w: 460, labelW: 150, rowH: 28 })}
           <div class="legend">${['breached', 'at_risk', 'on_track'].map((s) => `<span><i style="background:${STATE_COLOR[s]}"></i>${stateLabel[s]}</span>`).join('')}</div></div>
       </div>
 
-      <div class="grid g-2" style="margin-top:16px">
+      <div class="grid g-2 top" style="margin-top:16px">
         <div class="card"><div class="card-head"><div><h2>Risk removed per week</h2><p>Risk points of the findings closed each week.</p></div></div>
           ${C.vBars(removed.map((list, i) => ({ label: weekLabel(weekStarts[i]), value: list.reduce((s, f) => s + f.risk, 0), color: css('--ok'), title: list.map((f) => f.cve).join(', ') || 'nothing closed', valueLabel: list.length ? list.reduce((s, f) => s + f.risk, 0).toFixed(0) : '' })), { yFmt: (v) => v.toFixed(0) })}
           <div class="card-foot">${totalRemoved.toFixed(0)} risk points removed in ${weeks} weeks by closing ${removed.flat().length} findings.</div></div>
         <div class="card"><div class="card-head"><div><h2>Open risk and open findings</h2><p>Risk (left axis) should fall faster than the count (right axis): that means the right things are being patched first.</p></div></div>
-          ${C.timeChart([{ name: 'Open risk', color: css('--accent'), area: true, points: series.map((p) => ({ t: p.t, v: p.risk })) }, { name: 'Open findings', color: css('--p2'), dash: true, axis: 'right', points: openCount }], { yFmt: (v) => v.toFixed(0), y2Fmt: (v) => v.toFixed(0) })}
+          ${C.timeChart([{ name: 'Open risk', color: css('--accent'), area: true, step: true, points: series.map((p) => ({ t: p.t, v: p.risk })) }, { name: 'Open findings', color: css('--p2'), dash: true, step: true, axis: 'right', points: openCount }], { yFmt: (v) => v.toFixed(0), y2Fmt: (v) => v.toFixed(0) })}
           <div class="legend"><span><i style="background:${css('--accent')}"></i>Open risk</span><span><i style="background:${css('--p2')}"></i>Open findings</span></div></div>
       </div>
 
-      <div class="grid g-2" style="margin-top:16px">
+      <div class="grid g-2 top" style="margin-top:16px">
         <div class="card"><div class="card-head"><div><h2>Breached right now</h2><p>${breached.length} finding${breached.length === 1 ? '' : 's'} past SLA. Escalate or apply the interim mitigation from the ticket.</p></div></div>
           <div class="table-wrap"><table><tbody>${breached.map((f) => `<tr class="row-link" data-asset="${esc(f.assetId)}"><td>${tierBadge(f.tier)}</td><td><span class="mono">${esc(f.cve)}</span> ${kevBadge(f)}<div class="sub-line">${esc(f.assetName)} · ${esc(teamName(f.owner))}</div></td><td>${countdown(f)}</td><td>${ticketBtn(f, true)}</td></tr>`).join('') || '<tr><td class="empty">Nothing breached.</td></tr>'}</tbody></table></div></div>
         <div class="card"><div class="card-head"><div><h2>Daily pipeline runs</h2><p>One row per day from the scheduled job, using that day's live EPSS and KEV.</p></div></div>
-          ${live.length > 1 ? C.timeChart([{ name: 'Open risk', color: css('--accent'), area: true, points: live.map((h) => ({ t: Date.parse(h.date), v: h.openRisk })) }, { name: 'SLA breached', color: css('--bad'), axis: 'right', points: live.map((h) => ({ t: Date.parse(h.date), v: h.slaBreached })) }], { yFmt: (v) => v.toFixed(0), y2Fmt: (v) => v.toFixed(0) }) : `<div class="note">${live.length ? 'One live run so far.' : 'No live runs yet.'} The daily GitHub Action adds a row each morning; a trend appears after the second run. Until then the charts above reconstruct history from each finding's detected and fixed dates.</div>`}
+          ${live.length > 1 ? C.timeChart([{ name: 'Open risk', color: css('--accent'), area: true, step: true, points: live.map((h) => ({ t: Date.parse(h.date), v: h.openRisk })) }, { name: 'SLA breached', color: css('--bad'), axis: 'right', points: live.map((h) => ({ t: Date.parse(h.date), v: h.slaBreached })) }], { yFmt: (v) => v.toFixed(0), y2Fmt: (v) => v.toFixed(0) }) : `<div class="note">${live.length ? 'One live run so far.' : 'No live runs yet.'} The daily GitHub Action adds a row each morning; a trend appears after the second run. Until then the charts above reconstruct history from each finding's detected and fixed dates.</div>`}
           ${live.length ? `<div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>Date</th><th>EPSS date</th><th class="num">Open</th><th class="num">Risk</th><th class="num">P0</th><th class="num">Breached</th></tr></thead><tbody>${live.slice(-7).reverse().map((h) => `<tr><td>${esc(h.date)}</td><td>${esc((h.epssScoreDate || '').slice(0, 10))}</td><td class="num">${h.openFindings}</td><td class="num">${h.openRisk}</td><td class="num">${h.byTier.P0}</td><td class="num">${h.slaBreached}</td></tr>`).join('')}</tbody></table></div>` : ''}</div>
       </div>`;
   }
@@ -674,7 +642,7 @@
           <button class="btn" data-act="copy">Copy description</button>
           ${current.mode === 'jira' ? '<button class="btn" data-act="curl">Copy curl (REST API)</button><button class="btn" data-act="json">Copy / download payload</button>' : ''}
           <button class="btn" data-settings>Settings</button></div>
-        <div class="btn-row"><a class="btn primary" id="openLink" data-act="open" target="_blank" rel="noopener" href="${esc(ticketUrl(t))}">${current.mode === 'jira' ? 'Open in Jira' : 'Open GitHub issue'} ↗</a></div></div></div>`;
+        <div class="btn-row">${current.mode === 'jira' && !cfg.baseUrl ? '<button class="btn primary" data-settings>Set Jira site to open</button>' : `<a class="btn primary" id="openLink" data-act="open" target="_blank" rel="noopener" href="${esc(ticketUrl(t))}">${current.mode === 'jira' ? 'Open in Jira' : 'Open GitHub issue'} ↗</a>`}</div></div></div>`;
   }
 
   function ticketUrl(t) {
@@ -788,6 +756,8 @@
     if (ta) { openTicket(S.sortQueue(byAsset[ta.dataset.ticketAsset].open)); return; }
     const bk = e.target.closest('[data-bulk]');
     if (bk) { bulkTickets(bk.dataset.bulk); return; }
+    const chip = e.target.closest('button.chip-asset[data-asset]');
+    if (chip) { location.hash = '#asset/' + chip.dataset.asset; return; }
     if (e.target.closest('a, button, input, select, label')) return;
     const as = e.target.closest('[data-asset]');
     if (as) { location.hash = '#asset/' + as.dataset.asset; }
@@ -809,6 +779,7 @@
     const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
     document.documentElement.dataset.theme = cur === 'light' ? 'dark' : 'light';
     LS.set('theme', document.documentElement.dataset.theme);
+    themeIcon();
     route();
   });
 
@@ -817,6 +788,8 @@
     const h = location.hash.replace(/^#/, '') || 'overview';
     tip.style.display = 'none';
     renderCounts();
+    if (!h.startsWith('queue')) gs.value = '';
+    else gs.value = state.queueFilter.q || '';
     if (h === 'queue-p0') { state.queueFilter.tier = 'P0'; renderQueue('queue-p0'); return; }
     if (h.startsWith('asset/')) renderAsset(decodeURIComponent(h.slice(6)));
     else if (h === 'queue') renderQueue();
@@ -826,8 +799,17 @@
   }
   window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
 
+  function themeIcon() {
+    const light = (document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')) === 'light';
+    const b = document.getElementById('themeBtn');
+    b.innerHTML = light
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+    b.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
+  }
   const savedTheme = LS.get('theme', null);
   if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+  themeIcon();
   recompute();
   renderHeader();
   route();

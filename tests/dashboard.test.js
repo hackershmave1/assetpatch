@@ -17,7 +17,7 @@ function makeEnv(hash) {
   const el = (id) => (els[id] = els[id] || {
     id, innerHTML: '', textContent: '', style: {}, value: '', dataset: {},
     classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
-    addEventListener() {}, focus() {}, setSelectionRange() {}, contains: () => false, offsetWidth: 100, offsetHeight: 40,
+    addEventListener() {}, focus() {}, setSelectionRange() {}, setAttribute() {}, contains: () => false, offsetWidth: 100, offsetHeight: 40,
   });
   const store = {};
   const window = {

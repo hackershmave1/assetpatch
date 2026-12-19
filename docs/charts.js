@@ -85,7 +85,7 @@
     for (const s of series) {
       const y = s.axis === 'right' ? yR : yL;
       const pts = s.points.map((p) => [x(p.t), y(p.v)]);
-      const d = s.step ? pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ') : smoothPath(pts);
+      const d = s.step ? pts.map((p, i) => (i ? `H${p[0].toFixed(1)} V${p[1].toFixed(1)}` : `M${p[0].toFixed(1)} ${p[1].toFixed(1)}`)).join(' ') : smoothPath(pts);
       if (s.area) {
         const id = 'a' + Math.random().toString(36).slice(2, 8);
         g += `<defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${s.color}" stop-opacity="0.18"/><stop offset="1" stop-color="${s.color}" stop-opacity="0.02"/></linearGradient></defs>`;
@@ -143,7 +143,7 @@
 
   /* Vertical bars with optional target line. bars: [{label, value, color, target}] */
   function vBars(bars, opts) {
-    const o = Object.assign({ w: 520, h: 200, pad: { l: 40, r: 10, t: 14, b: 28 }, yFmt: (v) => v }, opts);
+    const o = Object.assign({ w: 460, h: 220, pad: { l: 44, r: 10, t: 18, b: 28 }, yFmt: (v) => v }, opts);
     const W = o.w - o.pad.l - o.pad.r;
     const H = o.h - o.pad.t - o.pad.b;
     const max = o.yMax || niceMax(Math.max(1, ...bars.map((b) => Math.max(b.value || 0, b.target || 0))));
