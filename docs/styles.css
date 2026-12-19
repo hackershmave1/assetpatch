@@ -1,24 +1,25 @@
 :root {
-  --bg: #08090c;
-  --bg-2: #0d0f14;
-  --panel: #0e1016;
-  --panel-2: #151821;
-  --line: #1d212b;
-  --text: #e8eaef;
-  --text-2: #b7bcc8;
-  --muted: #959bab;
-  --accent: #e5a50a;
-  --accent-soft: rgba(229, 165, 10, 0.12);
-  --accent-ink: #f0b429;
-  --ok: #4ade80;
-  --warn: #f5a524;
+  --bg: #0a1020;
+  --bg-2: #0d1528;
+  --panel: #101a2e;
+  --panel-2: #16223a;
+  --line: #1f2c45;
+  --text: #e6edf7;
+  --text-2: #b4c0d4;
+  --muted: #8d9ab0;
+  --accent: #38bdf8;
+  --accent-ink: #5cc8fa;
+  --accent-soft: rgba(56, 189, 248, 0.13);
+  --on-accent: #04121f;
+  --ok: #34d399;
+  --warn: #fbbf24;
   --bad: #f87171;
-  --p0: #f26b6b;
-  --p1: #f59a52;
-  --p2: #e5c04a;
-  --p3: #6f93d8;
-  --p4: #6b7280;
-  --kev: #ff5d73;
+  --p0: #ef4444;
+  --p1: #f97316;
+  --p2: #eab308;
+  --p3: #6366f1;
+  --p4: #64748b;
+  --kev: #fb7185;
   --radius: 10px;
   --shadow: none;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -27,14 +28,16 @@
 
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
-    --bg: #f6f7f9; --bg-2: #f0f1f4; --panel: #ffffff; --panel-2: #f4f5f7; --line: #e4e6eb;
-    --text: #12141a; --text-2: #454b58; --muted: #6b7180; --accent: #c98a00; --accent-ink: #8a5a00; --accent-soft: rgba(201, 138, 0, 0.14);
+    --bg: #f4f6fa; --bg-2: #eef2f7; --panel: #ffffff; --panel-2: #f1f4f9; --line: #dfe5ee;
+    --text: #0f172a; --text-2: #3c4a60; --muted: #64748b;
+    --accent: #0284c7; --accent-ink: #0369a1; --accent-soft: rgba(2, 132, 199, 0.10); --on-accent: #ffffff; --ok: #047857; --warn: #b45309; --bad: #dc2626; --kev: #e11d48;
     color-scheme: light;
   }
 }
 :root[data-theme="light"] {
-  --bg: #f6f7f9; --bg-2: #f0f1f4; --panel: #ffffff; --panel-2: #f4f5f7; --line: #e4e6eb;
-  --text: #12141a; --text-2: #454b58; --muted: #6b7180; --accent: #c98a00; --accent-soft: rgba(201, 138, 0, 0.12);
+  --bg: #f4f6fa; --bg-2: #eef2f7; --panel: #ffffff; --panel-2: #f1f4f9; --line: #dfe5ee;
+  --text: #0f172a; --text-2: #3c4a60; --muted: #64748b;
+  --accent: #0284c7; --accent-ink: #0369a1; --accent-soft: rgba(2, 132, 199, 0.10); --on-accent: #ffffff; --ok: #047857; --warn: #b45309; --bad: #dc2626; --kev: #e11d48;
   color-scheme: light;
 }
 
@@ -61,7 +64,7 @@ h3 { font-size: 13px; color: var(--text-2); font-weight: 600; text-transform: up
 .shell { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100vh; }
 .sidebar { position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--bg); border-right: 1px solid var(--line); padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; z-index: 30; }
 .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 14px; }
-.brand-mark { width: 32px; height: 32px; border-radius: 8px; background: var(--accent); display: grid; place-items: center; color: #1a1200; }
+.brand-mark { width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #38bdf8, #6366f1); display: grid; place-items: center; color: #fff; }
 .brand-mark svg { width: 18px; height: 18px; }
 .brand b { display: block; font-size: 14px; }
 .brand small { color: var(--muted); font-size: 11.5px; }
@@ -147,7 +150,7 @@ main { padding: 22px 24px 48px; max-width: 1440px; width: 100%; margin: 0 auto; 
 
 /* ---------- badges ---------- */
 .tier { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 11.5px; color: #fff; letter-spacing: 0.02em; }
-.tier.P0 { background: var(--p0); } .tier.P1 { background: var(--p1); } .tier.P2 { background: var(--p2); color: #1f1600; } .tier.P3 { background: var(--p3); } .tier.P4 { background: var(--p4); }
+.tier.P0 { background: var(--p0); } .tier.P1 { background: var(--p1); } .tier.P2 { background: var(--p2); color: #1c1500; } .tier.P3 { background: var(--p3); } .tier.P4 { background: var(--p4); }
 .kev { display: inline-flex; padding: 1px 6px; border-radius: 5px; font-size: 10.5px; font-weight: 700; color: var(--kev); border: 1px solid color-mix(in srgb, var(--kev) 60%, transparent); letter-spacing: 0.04em; }
 .reach { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-2); white-space: nowrap; }
 .reach i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
@@ -160,7 +163,7 @@ main { padding: 22px 24px 48px; max-width: 1440px; width: 100%; margin: 0 auto; 
 /* ---------- buttons ---------- */
 .btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2); cursor: pointer; font-weight: 600; font-size: 12.5px; white-space: nowrap; }
 .btn:hover { border-color: var(--accent); }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: #1a1200; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .btn.primary:hover { filter: brightness(1.08); }
 .btn.sm { padding: 4px 9px; font-size: 12px; }
 .btn.done { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 50%, var(--line)); }
@@ -254,7 +257,7 @@ svg .label-2 { fill: var(--text-2); }
 .seg button.on { background: var(--panel-2); color: var(--text); }
 .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--panel-2); border: 1px solid var(--line); padding: 10px 16px; border-radius: 10px; z-index: 70; box-shadow: var(--shadow); display: none; }
 .note { font-size: 12.5px; color: var(--text-2); background: var(--bg-2); border: 1px dashed var(--line); border-radius: 8px; padding: 10px 12px; }
-.banner { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line)); background: color-mix(in srgb, var(--warn) 8%, var(--panel)); color: var(--text-2); font-size: 13px; margin-bottom: 16px; }
+.banner { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); background: var(--accent-soft); color: var(--text-2); font-size: 13px; margin-bottom: 16px; }
 .banner b { color: var(--accent-ink); }
 .empty { color: var(--muted); padding: 20px; text-align: center; }
 
