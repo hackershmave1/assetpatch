@@ -177,7 +177,7 @@
               <div><div class="t"><a href="#asset/${esc(f.assetId)}">${esc(f.assetName)}</a><span class="cve-line"><span class="mono">${esc(f.cve)}</span>${kevBadge(f)}</span></div>
                 <div class="s">${esc(f.component)} ${esc(f.installed)} → ${esc(f.fixed || 'patched')} · ${reachBadge(f.reachability)} · EPSS ${pct(f.epss)} · risk ${f.risk.toFixed(0)}</div></div>
               ${countdown(f)}${ticketBtn(f, true)}</div>`).join('') || '<div class="empty">Nothing open. Nice.</div>'}</div></div>
-        <div class="card"><div class="card-head"><div><h2>From noise to a queue</h2><p>How KEV, EPSS and reachability shrink the work.</p></div></div>${funnel()}</div>
+        <div class="card"><div class="card-head"><div><h2>Why only these need you now</h2><p>What KEV, EPSS and reachability took off your plate.</p></div></div>${funnel()}</div>
       </div>
 
       <div class="grid g-2 top" style="margin-top:16px">
@@ -205,19 +205,29 @@
   function funnel() {
     const t = state.threshold;
     const open = queue;
-    const exploitable = open.filter((f) => f.kev || f.epss >= t);
-    const reachable = exploitable.filter((f) => f.reachability !== 'isolated' && f.codeReachable !== false);
-    const now = open.filter((f) => f.tier === 'P0' || f.tier === 'P1');
-    const stages = [
-      { label: snap.meta.epss.live ? 'CVEs scored by EPSS today' : 'CVEs in the sample EPSS feed', n: snap.meta.epss.totalCves },
-      { label: 'Open findings on your assets', n: open.length },
-      { label: `On KEV or EPSS ≥ ${pct(t, 0)}`, n: exploitable.length },
-      { label: 'Reachable, not mitigated', n: reachable.length },
-      { label: 'Patch now (P0 + P1)', n: now.length, hot: true },
+    const likely = (f) => f.kev || f.epss >= t;
+    const unlikely = open.filter((f) => !likely(f));
+    const exploitable = open.filter(likely);
+    const hard = exploitable.filter((f) => f.reachability === 'isolated' || f.codeReachable === false);
+    const reachable = exploitable.filter((f) => !hard.includes(f));
+    const now = reachable.filter((f) => f.tier === 'P0' || f.tier === 'P1');
+    const later = reachable.filter((f) => !now.includes(f));
+    const p0 = now.filter((f) => f.tier === 'P0').length;
+    const examples = (list) => list.slice(0, 3).map((f) => `<a class="pill" href="#asset/${esc(f.assetId)}" data-tip="${esc(f.cve + ' on ' + f.assetName + '|' + f.tier + ' · EPSS ' + pct(f.epss) + (f.kev ? ' · KEV' : ''))}">${esc(f.assetId)}</a>`).join(' ') + (list.length > 3 ? ` <span class="muted">+${list.length - 3}</span>` : '');
+    const steps = [
+      { n: unlikely.length, why: `Not on KEV and EPSS below ${pct(t, 0)}`, so: 'Unlikely to be exploited soon. Patch in the normal cycle.', list: unlikely },
+      { n: hard.length, why: 'Exploited or likely, but hard to reach', so: 'Isolated network or vulnerable code not loaded. Schedule, don\'t rush.', list: hard },
+      { n: later.length, why: 'Reachable, but only inside the network', so: 'Behind VPN or internal with lower odds. Fix within 14 days.', list: later },
     ];
-    const max = Math.log10(Math.max(...stages.map((x) => x.n)) + 1) || 1;
-    return `<div class="funnel">${stages.map((x) => `<div class="row"><div class="bar ${x.hot ? 'hot' : ''}" style="width:${Math.max(30, (Math.log10(x.n + 1) / max) * 100)}%" title="${esc(x.label)}">${esc(x.label)}</div><div class="n">${x.n.toLocaleString()}</div></div>`).join('')}</div>
-      <div class="card-foot">Move the EPSS threshold at the top to resize the queue.</div>`;
+    const live = snap.meta.epss.live;
+    return `<div class="triage">
+      <div class="triage-head"><div><div class="big">${open.length}</div><div class="cap">open findings${live ? ` (of ${snap.meta.epss.totalCves.toLocaleString()} CVEs scored today)` : ''}</div></div>
+        <div class="arrow">→</div>
+        <div><div class="big hot">${now.length}</div><div class="cap">to patch now</div></div></div>
+      ${steps.filter((x) => x.n).map((x) => `<div class="triage-row"><div class="minus">−${x.n}</div><div><div class="why">${esc(x.why)}</div><div class="so">${esc(x.so)}</div><div class="ex">${examples(x.list)}</div></div></div>`).join('')}
+      <div class="triage-row final"><div class="minus hot">${now.length}</div><div><div class="why">Exploitable and reachable: patch now</div><div class="so">${p0} within 24 hours (P0), ${now.length - p0} within 3 days (P1).</div>
+        <div class="btn-row" style="margin-top:8px"><a class="btn sm primary" href="#queue-p0">Open the ${p0} emergencies</a><a class="btn sm" href="#queue">Full queue</a></div></div></div>
+      <div class="card-foot">Move the EPSS threshold at the top to see how the queue changes.</div></div>`;
   }
 
   function matrix() {

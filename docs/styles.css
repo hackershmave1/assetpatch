@@ -310,3 +310,17 @@ td.sla-cell { min-width: 120px; }
 .btn[aria-disabled="true"] { opacity: 0.55; pointer-events: none; }
 .spark-label { font-size: 11px; color: var(--muted); }
 svg text { font-size: 12px; }
+
+/* triage breakdown */
+.triage-head { display: flex; align-items: center; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.triage .big { font-size: 30px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.triage .big.hot, .triage .minus.hot { color: var(--p0); }
+.triage .cap { font-size: 12.5px; color: var(--text-2); margin-top: 4px; }
+.triage .arrow { font-size: 22px; color: var(--muted); }
+.triage-row { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.triage-row.final { border-bottom: 0; }
+.triage .minus { font-size: 17px; font-weight: 700; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.triage .why { font-weight: 600; font-size: 13.5px; }
+.triage .so { font-size: 12.5px; color: var(--text-2); margin-top: 2px; }
+.triage .ex { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
+.triage .ex .pill:hover { border-color: var(--accent); text-decoration: none; }
