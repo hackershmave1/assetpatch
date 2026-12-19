@@ -67,7 +67,7 @@
           "cvss": 9.8,
           "detected": "-52d",
           "status": "fixed",
-          "fixedAt": "-20d",
+          "fixedAt": "-50d",
           "remediation": "vendor_hotfix"
         }
       ]
@@ -247,7 +247,7 @@
           "cvss": 9.8,
           "detected": "-53d",
           "status": "fixed",
-          "fixedAt": "-27d",
+          "fixedAt": "-52d4h",
           "remediation": "dependency_upgrade"
         },
         {
@@ -456,7 +456,7 @@
           "cvss": 9.8,
           "detected": "-58d",
           "status": "fixed",
-          "fixedAt": "-26d",
+          "fixedAt": "-57d12h",
           "remediation": "vendor_hotfix"
         },
         {
@@ -467,7 +467,7 @@
           "cvss": 9.8,
           "detected": "-50d",
           "status": "fixed",
-          "fixedAt": "-24d",
+          "fixedAt": "-48d",
           "remediation": "vendor_hotfix"
         }
       ]
@@ -605,7 +605,7 @@
           "cvss": 10.0,
           "detected": "-55d",
           "status": "fixed",
-          "fixedAt": "-18d",
+          "fixedAt": "-54d8h",
           "remediation": "vendor_hotfix"
         }
       ]
@@ -1098,7 +1098,7 @@
           "cvss": 7.5,
           "detected": "-56d",
           "status": "fixed",
-          "fixedAt": "-10d",
+          "fixedAt": "-54d",
           "remediation": "os_patch"
         },
         {
@@ -1255,7 +1255,7 @@
           "cvss": 8.6,
           "detected": "-48d",
           "status": "fixed",
-          "fixedAt": "-14d",
+          "fixedAt": "-47d6h",
           "remediation": "vendor_hotfix"
         }
       ]
