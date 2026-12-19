@@ -1,2 +1,4 @@
 node_modules/
+*.jira.json
+*-bulk.json
 .DS_Store

@@ -1,0 +1,17 @@
+[
+ {
+  "date": "2026-12-19",
+  "live": false,
+  "epssScoreDate": "SAMPLE - offline demo values",
+  "openFindings": 23,
+  "openRisk": 557.5,
+  "byTier": {
+   "P0": 4,
+   "P1": 9,
+   "P2": 4,
+   "P3": 3,
+   "P4": 3
+  },
+  "slaBreached": 9
+ }
+]

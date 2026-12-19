@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AssetPatch</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">◆</div>AssetPatch</div>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#overview" data-tab="overview">Overview</a>
+      <a href="#queue" data-tab="queue">Patch queue</a>
+      <a href="#assets" data-tab="assets">Assets</a>
+      <a href="#sla" data-tab="sla">SLA &amp; risk</a>
+    </nav>
+    <div class="spacer"></div>
+    <div class="threshold" id="threshold"></div>
+    <div class="feed" id="feed"></div>
+    <button class="icon-btn" id="settingsBtn" title="Ticketing settings">⚙</button>
+    <button class="icon-btn" id="themeBtn" title="Toggle light/dark">◐</button>
+  </header>
+  <main id="app"><div class="empty">Loading…</div></main>
+  <div class="modal-back" id="modal"></div>
+  <div class="tooltip" id="tooltip"></div>
+  <div class="toast" id="toast"></div>
+  <noscript><div class="empty">AssetPatch needs JavaScript to draw the dashboard.</div></noscript>
+  <script src="data.js"></script>
+  <script src="lib/scoring.js"></script>
+  <script src="lib/remediation.js"></script>
+  <script src="charts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

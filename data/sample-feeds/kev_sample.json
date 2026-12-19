@@ -1,0 +1,205 @@
+{
+ "title": "SAMPLE subset of CISA KEV for offline demo - replaced by the live catalog on the first scheduled run",
+ "catalogVersion": "sample",
+ "dateReleased": "sample",
+ "vulnerabilities": [
+  {
+   "cveID": "CVE-2023-4966",
+   "vendorProject": "Citrix",
+   "product": "NetScaler ADC and Gateway",
+   "vulnerabilityName": "Citrix NetScaler ADC and Gateway vulnerability",
+   "dateAdded": "2023-10-18",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+  },
+  {
+   "cveID": "CVE-2023-3519",
+   "vendorProject": "Citrix",
+   "product": "NetScaler ADC and Gateway",
+   "vulnerabilityName": "Citrix NetScaler ADC and Gateway vulnerability",
+   "dateAdded": "2023-07-19",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+  },
+  {
+   "cveID": "CVE-2024-3400",
+   "vendorProject": "Palo Alto Networks",
+   "product": "PAN-OS",
+   "vulnerabilityName": "Palo Alto Networks PAN-OS vulnerability",
+   "dateAdded": "2024-04-12",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+  },
+  {
+   "cveID": "CVE-2024-0012",
+   "vendorProject": "Palo Alto Networks",
+   "product": "PAN-OS",
+   "vulnerabilityName": "Palo Alto Networks PAN-OS vulnerability",
+   "dateAdded": "2024-11-18",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+  },
+  {
+   "cveID": "CVE-2024-21762",
+   "vendorProject": "Fortinet",
+   "product": "FortiOS",
+   "vulnerabilityName": "Fortinet FortiOS vulnerability",
+   "dateAdded": "2024-02-09",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+  },
+  {
+   "cveID": "CVE-2022-22965",
+   "vendorProject": "VMware",
+   "product": "Spring Framework",
+   "vulnerabilityName": "VMware Spring Framework vulnerability",
+   "dateAdded": "2022-04-04",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+  },
+  {
+   "cveID": "CVE-2023-44487",
+   "vendorProject": "IETF",
+   "product": "HTTP/2",
+   "vulnerabilityName": "IETF HTTP/2 vulnerability",
+   "dateAdded": "2023-10-10",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+  },
+  {
+   "cveID": "CVE-2023-4863",
+   "vendorProject": "Google",
+   "product": "Chromium WebP",
+   "vulnerabilityName": "Google Chromium WebP vulnerability",
+   "dateAdded": "2023-09-13",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+  },
+  {
+   "cveID": "CVE-2024-4577",
+   "vendorProject": "PHP Group",
+   "product": "PHP",
+   "vulnerabilityName": "PHP Group PHP vulnerability",
+   "dateAdded": "2024-06-12",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+  },
+  {
+   "cveID": "CVE-2023-34362",
+   "vendorProject": "Progress",
+   "product": "MOVEit Transfer",
+   "vulnerabilityName": "Progress MOVEit Transfer vulnerability",
+   "dateAdded": "2023-06-02",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+  },
+  {
+   "cveID": "CVE-2023-35708",
+   "vendorProject": "Progress",
+   "product": "MOVEit Transfer",
+   "vulnerabilityName": "Progress MOVEit Transfer vulnerability",
+   "dateAdded": "2023-06-23",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+  },
+  {
+   "cveID": "CVE-2024-23897",
+   "vendorProject": "Jenkins",
+   "product": "Jenkins CLI",
+   "vulnerabilityName": "Jenkins Jenkins CLI vulnerability",
+   "dateAdded": "2024-08-19",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+  },
+  {
+   "cveID": "CVE-2024-27198",
+   "vendorProject": "JetBrains",
+   "product": "TeamCity",
+   "vulnerabilityName": "JetBrains TeamCity vulnerability",
+   "dateAdded": "2024-03-07",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+  },
+  {
+   "cveID": "CVE-2023-22515",
+   "vendorProject": "Atlassian",
+   "product": "Confluence Data Center and Server",
+   "vulnerabilityName": "Atlassian Confluence Data Center and Server vulnerability",
+   "dateAdded": "2023-10-05",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+  },
+  {
+   "cveID": "CVE-2023-46604",
+   "vendorProject": "Apache",
+   "product": "ActiveMQ",
+   "vulnerabilityName": "Apache ActiveMQ vulnerability",
+   "dateAdded": "2023-11-02",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+  },
+  {
+   "cveID": "CVE-2024-1086",
+   "vendorProject": "Linux",
+   "product": "Kernel",
+   "vulnerabilityName": "Linux Kernel vulnerability",
+   "dateAdded": "2024-05-30",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+  },
+  {
+   "cveID": "CVE-2024-21413",
+   "vendorProject": "Microsoft",
+   "product": "Outlook",
+   "vulnerabilityName": "Microsoft Outlook vulnerability",
+   "dateAdded": "2025-02-06",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+  },
+  {
+   "cveID": "CVE-2021-44228",
+   "vendorProject": "Apache",
+   "product": "Log4j2",
+   "vulnerabilityName": "Apache Log4j2 vulnerability",
+   "dateAdded": "2021-12-10",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+  },
+  {
+   "cveID": "CVE-2022-0847",
+   "vendorProject": "Linux",
+   "product": "Kernel",
+   "vulnerabilityName": "Linux Kernel vulnerability",
+   "dateAdded": "2022-04-25",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+  },
+  {
+   "cveID": "CVE-2023-20198",
+   "vendorProject": "Cisco",
+   "product": "IOS XE Web UI",
+   "vulnerabilityName": "Cisco IOS XE Web UI vulnerability",
+   "dateAdded": "2023-10-16",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+  },
+  {
+   "cveID": "CVE-2024-24919",
+   "vendorProject": "Check Point",
+   "product": "Quantum Security Gateways",
+   "vulnerabilityName": "Check Point Quantum Security Gateways vulnerability",
+   "dateAdded": "2024-05-30",
+   "knownRansomwareCampaignUse": "Unknown",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+  },
+  {
+   "cveID": "CVE-2021-41773",
+   "vendorProject": "Apache",
+   "product": "HTTP Server",
+   "vulnerabilityName": "Apache HTTP Server vulnerability",
+   "dateAdded": "2021-11-03",
+   "knownRansomwareCampaignUse": "Known",
+   "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+  }
+ ]
+}
