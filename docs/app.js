@@ -318,7 +318,6 @@
     const owners = [...new Set(snap.assets.map((a) => a.owner))];
     const list = filteredQueue();
     app.innerHTML = `
-      ${sampleBanner()}
       <div class="page-head"><div><h1>Patch queue</h1><p>${list.length} of ${queue.length} open findings. Sorted by tier, then risk, then deadline.</p></div>
         <div class="btn-row"><button class="btn" id="exportCsv">Export CSV</button><button class="btn" data-bulk="P0">Tickets for all P0</button><button class="btn" data-bulk="P1">Tickets for all P1</button></div></div>
       <div class="card">
@@ -522,7 +521,6 @@
     const totalRemoved = removed.flat().reduce((s, f) => s + f.risk, 0);
 
     app.innerHTML = `
-      ${sampleBanner()}
       <div class="page-head"><div><h1>SLA and risk reduction</h1><p>Are we patching fast enough, and is exposure going down?</p></div></div>
       <div class="card"><div class="card-head"><div><h2>SLA policy and performance</h2><p>SLA clock starts at the later of detection and the date an exploit was known (KEV date added).</p></div></div>
         <div class="table-wrap"><table><thead><tr><th>Tier</th><th>Rule</th><th>SLA</th><th class="num">Open</th><th>Open status</th><th class="num">Closed 90d</th><th class="num">Compliance</th><th class="num">MTTR</th></tr></thead>
