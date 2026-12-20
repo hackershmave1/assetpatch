@@ -584,7 +584,7 @@
 
   function openTicket(findings) {
     const t = findings.length === 1 ? buildFor(findings[0]) : combine(findings);
-    current = { findings, ticket: t, mode: 'jira' };
+    current = { findings, ticket: t, mode: 'jira', view: 'preview' };
     renderModal();
     modal.classList.add('open');
   }
@@ -595,33 +595,105 @@
     t.priority = document.getElementById('tPriority').value;
     t.dueDate = document.getElementById('tDue').value;
     t.labels = document.getElementById('tLabels').value.split(/[\s,]+/).filter(Boolean);
-    if (current.mode === 'jira') t.jiraWiki = document.getElementById('tBody').value;
-    else t.markdown = document.getElementById('tBody').value;
+    const body = document.getElementById('tBody');
+    if (body) {
+      if (current.mode === 'jira') t.jiraWiki = body.value;
+      else t.markdown = body.value;
+    }
     return t;
   }
+
+  /* Render the ticket description (Jira wiki or Markdown subset) as it will look in the tracker. */
+  function inline(text, md) {
+    let h = esc(text);
+    h = md ? h.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>') : h.replace(/\*([^*\n]+)\*/g, '<b>$1</b>');
+    h = h.replace(/(^|\s)_([^_]+)_(?=\s|$|[.,])/g, '$1<i>$2</i>');
+    h = h.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+    return h;
+  }
+  function renderDescription(src, md) {
+    const lines = src.split('\n');
+    let html = '';
+    let list = null;
+    const close = () => { if (list) { html += `</${list}>`; list = null; } };
+    const open = (tag) => { if (list !== tag) { close(); html += `<${tag}>`; list = tag; } };
+    let meta = [];
+    const flushMeta = () => {
+      if (!meta.length) return;
+      html += `<dl class="tk-meta">${meta.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${inline(v, md)}</dd>`).join('')}</dl>`;
+      meta = [];
+    };
+    for (const raw of lines) {
+      const line = raw.replace(/\s+$/, '');
+      const m = md ? line.match(/^\*\*([^*:]+):\*\*\s*(.*)$/) : line.match(/^\*([^*:]+):\*\s*(.*)$/);
+      if (m) { close(); meta.push([m[1], m[2]]); continue; }
+      flushMeta();
+      let x;
+      if (!line.trim()) { close(); continue; }
+      if ((x = md ? line.match(/^#{2,3}\s+(.*)$/) : line.match(/^h[23]\.\s+(.*)$/))) { close(); html += `<h4>${inline(x[1], md)}</h4>`; continue; }
+      if (/^-{3,}$/.test(line)) { close(); html += '<hr>'; continue; }
+      if ((x = md ? line.match(/^\d+\.\s+(.*)$/) : line.match(/^#\s+(.*)$/))) { open('ol'); html += `<li>${inline(x[1], md)}</li>`; continue; }
+      if ((x = md ? line.match(/^-\s+(.*)$/) : line.match(/^\*\s+(.*)$/))) { open('ul'); html += `<li>${inline(x[1], md)}</li>`; continue; }
+      close();
+      html += `<p>${inline(line, md)}</p>`;
+    }
+    close(); flushMeta();
+    return html;
+  }
+
+  const PRIORITY_DOT = { Highest: 'var(--p0)', High: 'var(--p1)', Medium: 'var(--p2)', Low: 'var(--p3)', Lowest: 'var(--p4)' };
 
   function renderModal() {
     const t = current.ticket;
     const cfg = state.jira;
     const f0 = current.findings[0];
-    modal.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
-      <div class="modal-head"><div><h2 id="mTitle">Create remediation ticket</h2><div class="muted" style="font-size:12.5px">${current.findings.length === 1 ? `${esc(f0.cve)} on ${esc(f0.assetName)}` : `${current.findings.length} findings on ${esc(f0.assetName)}`} · prefilled from KEV, EPSS, reachability and the ${esc((R.PLAYBOOKS[f0.remediation] || {}).label || '')} playbook</div></div>
-        <div class="btn-row"><div class="seg"><button data-mode="jira" class="${current.mode === 'jira' ? 'on' : ''}">Jira</button><button data-mode="github" class="${current.mode === 'github' ? 'on' : ''}">GitHub issue</button></div><button class="icon-btn" data-close aria-label="Close">✕</button></div></div>
-      <div class="modal-body">
-        <div class="field"><label for="tSummary">Summary</label><input id="tSummary" value="${esc(t.summary)}"></div>
-        <div class="fields-row">
-          <div class="field"><label for="tPriority">Priority</label><select id="tPriority">${['Highest', 'High', 'Medium', 'Low', 'Lowest'].map((p) => `<option ${p === t.priority ? 'selected' : ''}>${p}</option>`).join('')}</select></div>
-          <div class="field"><label for="tDue">Due date (SLA)</label><input id="tDue" type="date" value="${esc(t.dueDate)}"></div>
-          <div class="field"><label for="tLabels">Labels</label><input id="tLabels" value="${esc(t.labels.join(' '))}"></div>
-        </div>
-        <div class="field"><label for="tBody">Description (${current.mode === 'jira' ? 'Jira wiki markup' : 'Markdown'})</label><textarea id="tBody">${esc(current.mode === 'jira' ? t.jiraWiki : t.markdown)}</textarea></div>
-        ${current.mode === 'jira' && !cfg.baseUrl ? `<div class="note">Set your Jira site and project in <a href="#" data-settings>settings</a> to open the prefilled Create screen directly. Until then you can copy the description or the API payload.</div>` : ''}
+    const a = assetsById[f0.assetId];
+    const jira = current.mode === 'jira';
+    const body = jira ? t.jiraWiki : t.markdown;
+    const view = current.view || 'preview';
+    const dest = jira ? (cfg.baseUrl ? `${cfg.projectKey || 'SEC'} project` : 'Jira') : (cfg.githubRepo || 'GitHub');
+    const facts = [
+      ['Asset', `<a href="#asset/${esc(a.id)}" data-close>${esc(a.name)}</a>`],
+      ['Team', esc(teamName(a.owner))],
+      ['Exposure', esc(S.REACHABILITY[f0.reachability].label)],
+      ['Exploited', f0.kev ? `On KEV since ${esc(f0.kevDateAdded || '?')}` : 'Not on KEV'],
+      ['EPSS', `${pct(f0.epss)} in 30 days`],
+      ['Deadline', `${esc(t.dueDate)} <span class="${f0.sla.remainingMs < 0 ? 'bad' : 'muted'}">(${f0.sla.remainingMs < 0 ? dur(f0.sla.remainingMs).trim() + ' overdue' : dur(f0.sla.remainingMs).trim() + ' left'})</span>`],
+    ];
+    const primary = jira && !cfg.baseUrl
+      ? '<button class="btn primary" data-settings>Connect Jira</button>'
+      : `<a class="btn primary" id="openLink" data-act="open" target="_blank" rel="noopener" href="${esc(ticketUrl(t))}">${jira ? 'Create in Jira' : 'Create GitHub issue'}</a>`;
+    modal.innerHTML = `<div class="modal tk" role="dialog" aria-modal="true" aria-labelledby="tSummary">
+      <div class="tk-top">
+        <div class="tk-crumb"><span class="tk-dest">${jira ? 'New Jira issue' : 'New GitHub issue'}</span><span class="muted">in ${esc(dest)}</span></div>
+        <div class="tk-top-r"><div class="seg" role="tablist" aria-label="Destination"><button data-mode="jira" class="${jira ? 'on' : ''}">Jira</button><button data-mode="github" class="${jira ? '' : 'on'}">GitHub</button></div>
+          <button class="icon-btn" data-close aria-label="Close">✕</button></div>
       </div>
-      <div class="modal-foot"><div class="btn-row">
-          <button class="btn" data-act="copy">Copy description</button>
-          ${current.mode === 'jira' ? '<button class="btn" data-act="curl">Copy curl (REST API)</button><button class="btn" data-act="json">Copy / download payload</button>' : ''}
-          <button class="btn" data-settings>Settings</button></div>
-        <div class="btn-row">${current.mode === 'jira' && !cfg.baseUrl ? '<button class="btn primary" data-settings>Set Jira site to open</button>' : `<a class="btn primary" id="openLink" data-act="open" target="_blank" rel="noopener" href="${esc(ticketUrl(t))}">${current.mode === 'jira' ? 'Open in Jira' : 'Open GitHub issue'} ↗</a>`}</div></div></div>`;
+      <div class="tk-grid">
+        <div class="tk-main">
+          <label class="sr-only" for="tSummary">Title</label>
+          <textarea id="tSummary" class="tk-title" rows="2">${esc(t.summary)}</textarea>
+          <div class="tk-tabs" role="tablist"><button data-view="preview" class="${view === 'preview' ? 'on' : ''}">Preview</button><button data-view="edit" class="${view === 'edit' ? 'on' : ''}">Edit description</button><span class="muted tk-fmt">${jira ? 'Jira wiki markup' : 'Markdown'}</span></div>
+          ${view === 'edit'
+            ? `<label class="sr-only" for="tBody">Description</label><textarea id="tBody" class="tk-body-edit">${esc(body)}</textarea>`
+            : `<div class="tk-doc">${renderDescription(body, !jira)}</div>`}
+        </div>
+        <aside class="tk-side">
+          <div class="tk-field"><label for="tPriority">Priority</label><div class="tk-select"><i style="background:${PRIORITY_DOT[t.priority] || 'var(--p3)'}"></i><select id="tPriority">${['Highest', 'High', 'Medium', 'Low', 'Lowest'].map((p) => `<option ${p === t.priority ? 'selected' : ''}>${p}</option>`).join('')}</select></div></div>
+          <div class="tk-field"><label for="tDue">Due date</label><input id="tDue" type="date" value="${esc(t.dueDate)}"></div>
+          <div class="tk-field"><label for="tLabels">Labels</label><div class="tk-chips">${t.labels.map((l) => `<span>${esc(l)}</span>`).join('')}</div><input id="tLabels" value="${esc(t.labels.join(' '))}" aria-describedby="tLabelsHelp"><small id="tLabelsHelp">Separate with spaces</small></div>
+          <dl class="tk-facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+          ${current.findings.length > 1 ? `<p class="tk-hint">${current.findings.length} findings on this asset are combined into one issue.</p>` : ''}
+        </aside>
+      </div>
+      <div class="tk-foot">
+        <div class="btn-row"><button class="btn ghost" data-act="copy">Copy description</button>${jira ? '<button class="btn ghost" data-act="curl">Copy API request</button><button class="btn ghost" data-act="json">Download payload</button>' : ''}</div>
+        <div class="tk-foot-r">${jira && !cfg.baseUrl ? '<span class="muted">Connect your Jira site to create this in one click.</span>' : ''}<button class="btn" data-close>Cancel</button>${primary}</div>
+      </div></div>`;
+    const lbl = document.getElementById('tLabels');
+    lbl.addEventListener('input', () => { modal.querySelector('.tk-chips').innerHTML = lbl.value.split(/[\s,]+/).filter(Boolean).map((l) => `<span>${esc(l)}</span>`).join(''); });
+    const pr = document.getElementById('tPriority');
+    pr.addEventListener('change', () => { modal.querySelector('.tk-select i').style.background = PRIORITY_DOT[pr.value]; });
   }
 
   function ticketUrl(t) {
@@ -637,6 +709,8 @@
     if (e.target === modal || e.target.closest('[data-close]')) { modal.classList.remove('open'); route(); return; }
     const mode = e.target.closest('[data-mode]');
     if (mode) { current.ticket = currentTicketFromForm(); current.mode = mode.dataset.mode; renderModal(); return; }
+    const view = e.target.closest('[data-view]');
+    if (view) { current.ticket = currentTicketFromForm(); current.view = view.dataset.view; renderModal(); return; }
     if (e.target.closest('[data-settings]')) { e.preventDefault(); openSettings(); return; }
     const act = e.target.closest('[data-act]');
     if (!act) return;
