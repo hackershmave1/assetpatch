@@ -1,0 +1,41 @@
+name: Daily EPSS + KEV prioritization
+
+on:
+  schedule:
+    - cron: "30 6 * * *" # EPSS publishes once a day; run after it updates
+  workflow_dispatch:
+    inputs:
+      threshold:
+        description: "EPSS threshold (0-1)"
+        required: false
+        default: "0.1"
+  push:
+    branches: [main]
+    paths: ["data/inventory.json", "lib/**", "pipeline/**"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-prioritization
+  cancel-in-progress: false
+
+jobs:
+  prioritize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - name: Pull EPSS + KEV, score, build snapshot
+        run: node pipeline/build.js --strict --threshold "${{ github.event.inputs.threshold || '0.1' }}"
+      - name: Commit snapshot
+        run: |
+          git config user.name "assetpatch-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/snapshot.json data/queue.csv data/history.json docs/data.js docs/lib
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "chore: daily EPSS/KEV snapshot $(date -u +%F)"
+          git push

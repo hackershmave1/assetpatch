@@ -1,0 +1,1611 @@
+{
+  "_comment": "Mock asset inventory for the AssetPatch demo. The assets are fictional, but every CVE is real, with its real KEV status and EPSS score (see data/sample-feeds/README.md). Dates like \"-2d\" or \"-36h\" are relative to the pipeline run so the demo never goes stale; a real inventory would use ISO timestamps, which are also accepted.",
+  "teams": {
+    "netops": "Network Operations",
+    "platform": "Platform Engineering",
+    "ecommerce": "E-commerce",
+    "finance-it": "Finance IT",
+    "devex": "Developer Experience",
+    "data": "Data Engineering",
+    "it-ops": "IT Operations",
+    "ot": "OT / Facilities"
+  },
+  "assets": [
+    {
+      "id": "vpn-gw-01",
+      "name": "Remote access gateway",
+      "type": "appliance",
+      "vendor": "Citrix",
+      "product": "NetScaler ADC",
+      "env": "prod",
+      "owner": "netops",
+      "criticality": "critical",
+      "exposure": {
+        "reachability": "internet_unauth",
+        "zone": "dmz",
+        "path": [
+          "Internet",
+          "Edge firewall",
+          "vpn-gw-01"
+        ],
+        "ports": [
+          443
+        ],
+        "auth": "none (pre-auth surface)",
+        "waf": false,
+        "ha": true
+      },
+      "observability": {
+        "provider": "mock",
+        "profile": {
+          "rps": 900
+        }
+      },
+      "components": [
+        {
+          "name": "NetScaler ADC firmware",
+          "version": "14.1-43.50",
+          "type": "firmware"
+        }
+      ],
+      "findings": [
+        {
+          "cve": "CVE-2025-5777",
+          "component": "NetScaler ADC firmware",
+          "installed": "14.1-43.50",
+          "fixed": "14.1-43.56",
+          "cvss": 9.3,
+          "detected": "-14h",
+          "status": "open",
+          "remediation": "vendor_hotfix"
+        }
+      ]
+    },
+    {
+      "id": "fw-edge-01",
+      "name": "Perimeter firewall / GlobalProtect",
+      "type": "appliance",
+      "vendor": "Palo Alto Networks",
+      "product": "PAN-OS",
+      "env": "prod",
+      "owner": "netops",
+      "criticality": "critical",
+      "exposure": {
+        "reachability": "internet_unauth",
+        "zone": "edge",
+        "path": [
+          "Internet",
+          "fw-edge-01"
+        ],
+        "ports": [
+          443,
+          4501
+        ],
+        "auth": "none (portal pre-auth)",
+        "waf": false,
+        "ha": true
+      },
+      "observability": {
+        "provider": "mock",
+        "profile": {
+          "rps": 1400
+        }
+      },
+      "components": [
+        {
+          "name": "PAN-OS",
+          "version": "11.1.6-h1",
+          "type": "firmware"
+        }
+      ],
+      "findings": [
+        {
+          "cve": "CVE-2024-3400",
+          "component": "PAN-OS",
+          "installed": "11.1.2-h1",
+          "fixed": "11.1.2-h3",
+          "cvss": 10.0,
+          "detected": "-56d",
+          "status": "fixed",
+          "remediation": "vendor_hotfix",
+          "fixedAt": "-55d12h"
+        },
+        {
+          "cve": "CVE-2025-0108",
+          "component": "PAN-OS management web UI",
+          "installed": "11.1.6",
+          "fixed": "11.1.6-h1",
+          "cvss": 9.1,
+          "detected": "-41d",
+          "status": "fixed",
+          "remediation": "vendor_hotfix",
+          "fixedAt": "-38d"
+        }
+      ]
+    },
+    {
+      "id": "fortigate-br-02",
+      "name": "Branch office SSL VPN",
+      "type": "appliance",
+      "vendor": "Fortinet",
+      "product": "FortiGate 60F",
+      "env": "prod",
+      "owner": "netops",
+      "criticality": "high",
+      "exposure": {
+        "reachability": "internet_unauth",
+        "zone": "branch",
+        "path": [
+          "Internet",
+          "fortigate-br-02"
+        ],
+        "ports": [
+          443,
+          10443
+        ],
+        "auth": "none (SSL VPN pre-auth)",
+        "waf": false,
+        "ha": false
+      },
+      "observability": {
+        "provider": "mock",
+        "profile": {
+          "rps": 120,
+          "uptimeDays": 211
+        }
+      },
+      "components": [
+        {
+          "name": "FortiOS",
+          "version": "7.0.16",
+          "type": "firmware"
+        }
+      ],
+      "findings": [
+        {
+          "cve": "CVE-2024-55591",
+          "component": "FortiOS",
+          "installed": "7.0.16",
+          "fixed": "7.0.17",
+          "cvss": 9.8,
+          "detected": "-3d",
+          "status": "open",
+          "remediation": "vendor_hotfix"
+        }
+      ]
+    },
+    {
+      "id": "web-shop-prod",
+      "name": "Storefront (shop.example.com)",
+      "type": "k8s-service",
+      "vendor": "in-house",
+      "product": "Next.js storefront",
+      "env": "prod",
+      "owner": "ecommerce",
+      "criticality": "critical",
+      "exposure": {
+        "reachability": "internet_unauth",
+        "zone": "dmz",
+        "path": [
+          "Internet",
+          "CDN + WAF",
+          "Ingress (nginx)",
+          "web-shop-prod"
+        ],
+        "ports": [
+          443
+        ],
+        "auth": "none (public site)",
+        "waf": true
+      },
+      "observability": {
+        "provider": "mock",
+        "profile": {
+          "rps": 2200,
+          "p95": 180
+        }
+      },
+      "components": [
+        {
+          "name": "next",
+          "version": "14.2.24",
+          "type": "npm"
+        },
+        {
+          "name": "react-server-dom-webpack",
+          "version": "19.0.0",
+          "type": "npm"
+        }
+      ],
+      "findings": [
+        {
+          "cve": "CVE-2025-55182",
+          "component": "react-server-dom-webpack",
+          "installed": "19.0.0",
+          "fixed": "19.0.1",
+          "cvss": 10.0,
+          "detected": "-20h",
+          "status": "open",
+          "remediation": "image_rebuild"
+        },
+        {
+          "cve": "CVE-2025-29927",
+          "component": "next",
+          "installed": "14.2.24",
+          "fixed": "14.2.25",
+          "cvss": 9.1,
+          "detected": "-5d",
+          "status": "open",
+          "remediation": "image_rebuild",
+          "virtualPatch": true,
+          "_note": "WAF strips the x-middleware-subrequest header"
+        },
+        {
+          "cve": "CVE-2024-34351",
+          "component": "next",
+          "installed": "14.1.0",
+          "fixed": "14.1.1",
+          "cvss": 7.5,
+          "detected": "-50d",
+          "status": "fixed",
+          "remediation": "image_rebuild",
+          "fixedAt": "-30d"
+        }
+      ]
+    },
+    {
+      "id": "api-gw-prod",
+      "name": "Payments API gateway",
+      "type": "k8s-service",
+      "vendor": "in-house",
+      "product": "Go API gateway",
+      "env": "prod",
+      "owner": "platform",
+      "criticality": "critical",
+      "exposure": {
+        "reachability": "internet_auth",
+        "zone": "dmz",
+        "path": [
+          "Internet",
+          "CDN + WAF",
+          "api-gw-prod (OAuth2)"
+        ],
+        "ports": [
+          443
+        ],
+        "auth": "OAuth2 client credentials",
+        "waf": true
+      },
+      "observability": {
+        "provider": "mock",
+        "profile": {
+          "rps": 1600,
+          "p95": 90
+        }
+      },
+      "components": [
+        {
+          "name": "golang.org/x/crypto",
+          "version": "0.29.0",
+          "type": "go"
+        }
+      ],
+      "findings": [
+        {
+          "cve": "CVE-2024-45337",
+          "component": "golang.org/x/crypto",
+          "installed": "0.29.0",
+          "fixed": "0.31.0",
+          "cvss": 9.1,
+          "detected": "-12d",
+          "status": "open",
+          "remediation": "dependency_upgrade"
+        },
+        {
+          "cve": "CVE-2025-22869",
+          "component": "golang.org/x/crypto",
+          "installed": "0.29.0",
+          "fixed": "0.35.0",
+          "cvss": 7.5,
+          "detected": "-12d",
+          "status": "open",
+          "remediation": "dependency_upgrade"
+        },
+        {
+          "cve": "CVE-2023-44487",
+          "component": "go stdlib net/http",
+          "installed": "1.21.1",
+          "fixed": "1.21.3",
+          "cvss": 7.5,
+          "detected": "-48d",
+          "status": "fixed",
+          "remediation": "image_rebuild",
+          "fixedAt": "-46d"
+        },
+        {
+          "cve": "CVE-2023-39325",
+          "component": "go stdlib net/http",
+          "installed": "1.21.1",
+          "fixed": "1.21.3",
+          "cvss": 7.5,
+          "detected": "-48d",
+          "status": "fixed",
+          "remediation": "image_rebuild",
+          "fixedAt": "-46d"
+        }
+      ]
+    },
+    {
+      "id": "customer-portal",
+      "name": "Customer self-service portal",
+      "type": "vm",
+      "vendor": "in-house",
+      "product": "PHP on Apache (Windows, PHP-CGI)",
+      "env": "prod",
+      "owner": "ecommerce",
+      "criticality": "high",
+      "exposure": {
+        "reachability": "internet_auth",
+        "zone": "dmz",
+        "path": [
+          "Internet",
+          "Load balancer",
+          "customer-portal (SSO login)"
+        ],
+        "ports": [
+          443
+        ],
+        "auth": "SSO (but /cgi-bin reachable pre-auth)",
+        "waf": false
+      },
+      "observability": {
+        "provider": "mock",
+        "profile": {
+          "rps": 340
+        }
+      },
+      "components": [
+        {
+          "name": "PHP",
+          "version": "8.1.27",
+          "type": "windows-app"
+        }
+      ],
+      "findings": [
+        {
+          "cve": "CVE-2024-4577",
+          "component": "PHP",
+          "installed": "8.1.27",
+          "fixed": "8.1.29",
+          "cvss": 9.8,
+          "detected": "-8h",
+          "status": "open",
+          "remediation": "os_patch",
+          "needsReboot": false
+        }
+      ]
+    },
+    {
+      "id": "mft-01",
+      "name": "Managed file transfer",
+      "type": "vm",
+      "vendor": "Fortra",
+      "product": "GoAnywhere MFT",
+      "env": "prod",
+      "owner": "finance-it",
+      "criticality": "high",
+      "exposure": {
+        "reachability": "internet_unauth",
+        "zone": "dmz",
+        "path": [
+          "Internet",
+          "Edge firewall",
+          "mft-01"
+        ],
+        "ports": [
+          443,
+          22
+        ],
+        "auth": "partner accounts",
+        "waf": false
+      },
+      "observability": {
+        "provider": "mock",
+        "profile": {
+          "rps": 40
+        }
+      },
+      "components": [
+        {
+          "name": "GoAnywhere MFT",
+          "version": "7.8.3",
+          "type": "app"
+        }
+      ],
+      "findings": [
+        {
+          "cve": "CVE-2025-10035",
+          "component": "GoAnywhere MFT",
+          "installed": "7.8.3",
+          "fixed": "7.8.4",
+          "cvss": 10.0,
+          "detected": "-30h",
+          "status": "open",
+          "remediation": "vendor_hotfix"
+        }
+      ]
+    },
+    {
+      "id": "ci-jenkins",
+      "name": "Jenkins controller",
+      "type": "vm",
+      "vendor": "Jenkins",
+      "product": "LTS",
+      "env": "prod",
+      "owner": "devex",
+      "criticality": "high",
+      "exposure": {
+        "reachability": "vpn",
+        "zone": "corp",
+        "path": [
+          "Corporate VPN",
+          "ci-jenkins"
+        ],
+        "ports": [
+          8080
+        ],
+        "auth": "SSO",
+        "waf": false
+      },
+      "observability": {
+        "provider": "mock"
+      },
+      "components": [
+        {
+          "name": "Jenkins core",
+          "version": "2.426.2",
+          "type": "war"
+        }
+      ],
+      "findings": [
+        {
+          "cve": "CVE-2024-23897",
+          "component": "Jenkins core",
+          "installed": "2.426.2",
+          "fixed": "2.426.3",
+          "cvss": 9.8,
+          "detected": "-50h",
+          "status": "open",
+          "remediation": "dependency_upgrade"
+        }
+      ]
+    },
+    {
+      "id": "teamcity-01",
+      "name": "TeamCity build server",
+      "type": "vm",
+      "vendor": "JetBrains",
+      "product": "TeamCity",
+      "env": "prod",
+      "owner": "devex",
+      "criticality": "high",
+      "exposure": {
+        "reachability": "vpn",
+        "zone": "corp",
+        "path": [
+          "Corporate VPN",
+          "teamcity-01"
+        ],
+        "ports": [
+          8111
+        ],
+        "auth": "SSO",
+        "waf": false
+      },
+      "observability": {
+        "provider": "mock"
+      },
+      "components": [
+        {
+          "name": "TeamCity",
+          "version": "2023.11.4",
+          "type": "app"
+        }
+      ],
+      "findings": [
+        {
+          "cve": "CVE-2024-27198",
+          "component": "TeamCity",
+          "installed": "2023.11.3",
+          "fixed": "2023.11.4",
+          "cvss": 9.8,
+          "detected": "-44d",
+          "status": "fixed",
+          "remediation": "vendor_hotfix",
+          "fixedAt": "-16d"
+        }
+      ]
+    },
+    {
+      "id": "wiki-01",
+      "name": "Internal wiki",
+      "type": "vm",
+      "vendor": "Atlassian",
+      "product": "Confluence Data Center",
+      "env": "prod",
+      "owner": "it-ops",
+      "criticality": "medium",
+      "exposure": {
+        "reachability": "internet_auth",
+        "zone": "dmz",
+        "path": [
+          "Internet",
+          "Reverse proxy",
+          "wiki-01 (SSO)"
+        ],
+        "ports": [
+          443
+        ],
+        "auth": "SSO",
+        "waf": true
+      },
+      "observability": {
+        "provider": "mock"
+      },
+      "components": [
+        {
+          "name": "Confluence",
+          "version": "8.5.4",
+          "type": "app"
+        }
+      ],
+      "findings": [
+        {
+          "cve": "CVE-2023-22515",
+          "component": "Confluence",
+          "installed": "8.3.2",
+          "fixed": "8.3.3",
+          "cvss": 10.0,
+          "detected": "-55d",
+          "status": "fixed",
+          "remediation": "vendor_hotfix",
+          "fixedAt": "-54d8h"
+        }
+      ]
+    },
+    {
+      "id": "mq-broker-01",
+      "name": "Order events broker",
+      "type": "vm",
+      "vendor": "Apache",
+      "product": "ActiveMQ Classic",
+      "env": "prod",
+      "owner": "platform",
+      "criticality": "high",
+      "exposure": {
+        "reachability": "internal",
+        "zone": "app",
+        "path": [
+          "App subnet",
+          "mq-broker-01"
+        ],
+        "ports": [
+          61616,
+          8161
+        ],
+        "auth": "none on OpenWire",
+        "waf": false
+      },
+      "observability": {
+        "provider": "mock",
+        "profile": {
+          "rps": 650
+        }
+      },
+      "components": [
+        {
+          "name": "activemq",
+          "version": "5.17.5",
+          "type": "app"
+        }
+      ],
+      "findings": [
+        {
+          "cve": "CVE-2023-46604",
+          "component": "activemq",
+          "installed": "5.17.5",
+          "fixed": "5.17.6",
+          "cvss": 10.0,
+          "detected": "-6d",
+          "status": "open",
+          "remediation": "dependency_upgrade"
+        }
+      ]
+    },
+    {
+      "id": "payments-db",
+      "name": "Payments database",
+      "type": "vm",
+      "vendor": "PostgreSQL",
+      "product": "15 on Ubuntu 22.04",
+      "env": "prod",
+      "owner": "finance-it",
+      "criticality": "critical",
+      "exposure": {
+        "reachability": "internal",
+        "zone": "pci",
+        "path": [
+          "App subnet",
+          "PCI segment firewall",
+          "payments-db"
+        ],
+        "ports": [
+          5432,
+          22
+        ],
+        "auth": "mTLS + password",
+        "waf": false
+      },
+      "observability": {
+        "provider": "mock",
+        "profile": {
+          "load": 0.6,
+          "uptimeDays": 96
+        }
+      },
+      "components": [
+        {
+          "name": "linux-kernel",
+          "version": "5.15.0-91",
+          "type": "deb"
+        },
+        {
+          "name": "sudo",
+          "version": "1.9.15p5",
+          "type": "deb"
+        }
+      ],
+      "findings": [
+        {
+          "cve": "CVE-2025-32463",
+          "component": "sudo",
+          "installed": "1.9.15p5",
+          "fixed": "1.9.17p1",
+          "cvss": 9.3,
+          "detected": "-5d",
+          "status": "open",
+          "remediation": "os_patch",
+          "needsReboot": false
+        },
+        {
+          "cve": "CVE-2024-1086",
+          "component": "linux-kernel",
+          "installed": "5.15.0-91",
+          "fixed": "5.15.0-94",
+          "cvss": 7.8,
+          "detected": "-5d",
+          "status": "open",
+          "remediation": "os_patch"
+        }
+      ]
+    },
+    {
+      "id": "bastion-01",
+      "name": "SSH bastion",
+      "type": "vm",
+      "vendor": "OpenSSH",
+      "product": "on Debian 12",
+      "env": "prod",
+      "owner": "platform",
+      "criticality": "high",
+      "exposure": {
+        "reachability": "internet_unauth",
+        "zone": "dmz",
+        "path": [
+          "Internet",
+          "bastion-01:22"
+        ],
+        "ports": [
+          22
+        ],
+        "auth": "keys (pre-auth bug)",
+        "waf": false
+      },
+      "observability": {
+        "provider": "mock",
+        "profile": {
+          "rps": 15
+        }
+      },
+      "components": [
+        {
+          "name": "openssh-server",
+          "version": "1:9.2p1-2+deb12u2",
+          "type": "deb"
+        }
+      ],
+      "findings": [
+        {
+          "cve": "CVE-2024-6387",
+          "component": "openssh-server",
+          "installed": "1:9.2p1-2+deb12u2",
+          "fixed": "1:9.2p1-2+deb12u3",
+          "cvss": 8.1,
+          "detected": "-30h",
+          "status": "open",
+          "remediation": "os_patch",
+          "needsReboot": false
+        }
+      ]
+    },
+    {
+      "id": "log-pipeline",
+      "name": "Log ingestion pipeline",
+      "type": "k8s-service",
+      "vendor": "in-house",
+      "product": "Java log processor",
+      "env": "prod",
+      "owner": "data",
+      "criticality": "medium",
+      "exposure": {
+        "reachability": "internal",
+        "zone": "app",
+        "path": [
+          "App subnet",
+          "log-pipeline"
+        ],
+        "ports": [
+          9000
+        ],
+        "auth": "mTLS",
+        "waf": false
+      },
+      "observability": {
+        "provider": "mock",
+        "profile": {
+          "rps": 3000
+        }
+      },
+      "components": [
+        {
+          "name": "log4j-core",
+          "version": "2.17.1",
+          "type": "maven"
+        },
+        {
+          "name": "commons-text",
+          "version": "1.9",
+          "type": "maven"
+        }
+      ],
+      "findings": [
+        {
+          "cve": "CVE-2021-44228",
+          "component": "log4j-core",
+          "installed": "2.14.1",
+          "fixed": "2.17.1",
+          "cvss": 10.0,
+          "detected": "-57d",
+          "status": "fixed",
+          "remediation": "dependency_upgrade",
+          "fixedAt": "-22d"
+        },
+        {
+          "cve": "CVE-2022-42889",
+          "component": "commons-text",
+          "installed": "1.9",
+          "fixed": "1.10.0",
+          "cvss": 9.8,
+          "detected": "-12d",
+          "status": "open",
+          "remediation": "dependency_upgrade",
+          "codeReachable": false,
+          "_note": "StringSubstitutor interpolation not used by this service"
+        }
+      ]
+    },
+    {
+      "id": "hr-connector",
+      "name": "HR SaaS sync job",
+      "type": "k8s-cronjob",
+      "vendor": "in-house",
+      "product": "Python sync job",
+      "env": "prod",
+      "owner": "it-ops",
+      "criticality": "medium",
+      "exposure": {
+        "reachability": "internal",
+        "zone": "app",
+        "path": [
+          "App subnet",
+          "hr-connector (outbound only)"
+        ],
+        "ports": [],
+        "auth": "n/a (no listener)",
+        "waf": false
+      },
+      "observability": {
+        "provider": "mock",
+        "profile": {
+          "rps": 2
+        }
+      },
+      "components": [
+        {
+          "name": "requests",
+          "version": "2.31.0",
+          "type": "pypi"
+        },
+        {
+          "name": "certifi",
+          "version": "2023.5.7",
+          "type": "pypi"
+        }
+      ],
+      "findings": [
+        {
+          "cve": "CVE-2024-35195",
+          "component": "requests",
+          "installed": "2.31.0",
+          "fixed": "2.32.0",
+          "cvss": 5.6,
+          "detected": "-18d",
+          "status": "open",
+          "remediation": "dependency_upgrade"
+        },
+        {
+          "cve": "CVE-2023-37920",
+          "component": "certifi",
+          "installed": "2023.5.7",
+          "fixed": "2023.7.22",
+          "cvss": 7.5,
+          "detected": "-18d",
+          "status": "fixed",
+          "remediation": "dependency_upgrade",
+          "fixedAt": "-10d"
+        }
+      ]
+    },
+    {
+      "id": "laptop-fleet",
+      "name": "Employee laptops (Windows)",
+      "type": "endpoint-fleet",
+      "vendor": "Microsoft",
+      "product": "Windows 11 + Microsoft 365",
+      "env": "corp",
+      "owner": "it-ops",
+      "criticality": "medium",
+      "exposure": {
+        "reachability": "internal",
+        "zone": "corp",
+        "path": [
+          "Email / web content",
+          "laptop-fleet (1,240 devices)"
+        ],
+        "ports": [],
+        "auth": "n/a (user-opened content)",
+        "waf": false
+      },
+      "observability": {
+        "provider": "mock",
+        "profile": {
+          "rps": 0
+        }
+      },
+      "components": [
+        {
+          "name": "Windows 11",
+          "version": "23H2 (Feb 2025 CU)",
+          "type": "os"
+        },
+        {
+          "name": "Google Chrome",
+          "version": "134.0.6998.177",
+          "type": "windows-app"
+        }
+      ],
+      "findings": [
+        {
+          "cve": "CVE-2025-24054",
+          "component": "Windows NTLM",
+          "installed": "March 2025 cumulative update missing",
+          "fixed": "March 2025 cumulative update",
+          "cvss": 6.5,
+          "detected": "-6d",
+          "status": "open",
+          "remediation": "os_patch"
+        },
+        {
+          "cve": "CVE-2025-2783",
+          "component": "Google Chrome",
+          "installed": "134.0.6998.117",
+          "fixed": "134.0.6998.177",
+          "cvss": 8.3,
+          "detected": "-45d",
+          "status": "fixed",
+          "remediation": "os_patch",
+          "fixedAt": "-43d"
+        }
+      ]
+    },
+    {
+      "id": "build-cache",
+      "name": "Offline build cache",
+      "type": "vm",
+      "vendor": "Fedora",
+      "product": "40 build host",
+      "env": "build",
+      "owner": "devex",
+      "criticality": "low",
+      "exposure": {
+        "reachability": "isolated",
+        "zone": "build",
+        "path": [
+          "Isolated build VLAN",
+          "build-cache"
+        ],
+        "ports": [],
+        "auth": "console only",
+        "waf": false
+      },
+      "observability": {
+        "provider": "mock"
+      },
+      "components": [
+        {
+          "name": "xz-libs",
+          "version": "5.6.0",
+          "type": "rpm"
+        }
+      ],
+      "findings": [
+        {
+          "cve": "CVE-2024-3094",
+          "component": "xz-libs",
+          "installed": "5.6.0",
+          "fixed": "5.4.6 (downgrade)",
+          "cvss": 10.0,
+          "detected": "-7d",
+          "status": "open",
+          "remediation": "os_patch"
+        }
+      ]
+    },
+    {
+      "id": "scada-hmi-01",
+      "name": "Building HMI workstation",
+      "type": "workstation",
+      "vendor": "Linux",
+      "product": "Ubuntu 20.04 HMI",
+      "env": "ot",
+      "owner": "ot",
+      "criticality": "critical",
+      "exposure": {
+        "reachability": "isolated",
+        "zone": "ot",
+        "path": [
+          "OT network (no routing to IT)",
+          "scada-hmi-01"
+        ],
+        "ports": [],
+        "auth": "local",
+        "waf": false
+      },
+      "observability": {
+        "provider": "mock",
+        "profile": {
+          "uptimeDays": 340
+        }
+      },
+      "components": [
+        {
+          "name": "linux-kernel",
+          "version": "5.13.0-30",
+          "type": "deb"
+        }
+      ],
+      "findings": [
+        {
+          "cve": "CVE-2022-0847",
+          "component": "linux-kernel",
+          "installed": "5.13.0-30",
+          "fixed": "5.13.0-35",
+          "cvss": 7.8,
+          "detected": "-9d",
+          "status": "open",
+          "remediation": "os_patch"
+        }
+      ]
+    },
+    {
+      "id": "marketing-site",
+      "name": "Marketing website",
+      "type": "vm",
+      "vendor": "Apache",
+      "product": "httpd 2.4",
+      "env": "prod",
+      "owner": "ecommerce",
+      "criticality": "low",
+      "exposure": {
+        "reachability": "internet_unauth",
+        "zone": "dmz",
+        "path": [
+          "Internet",
+          "CDN",
+          "marketing-site"
+        ],
+        "ports": [
+          443
+        ],
+        "auth": "none (public site)",
+        "waf": true
+      },
+      "observability": {
+        "provider": "mock",
+        "profile": {
+          "rps": 500
+        }
+      },
+      "components": [
+        {
+          "name": "apache2",
+          "version": "2.4.59",
+          "type": "deb"
+        }
+      ],
+      "findings": [
+        {
+          "cve": "CVE-2021-41773",
+          "component": "apache2",
+          "installed": "2.4.49",
+          "fixed": "2.4.51",
+          "cvss": 7.5,
+          "detected": "-56d",
+          "status": "fixed",
+          "remediation": "os_patch",
+          "fixedAt": "-54d"
+        },
+        {
+          "cve": "CVE-2024-38475",
+          "component": "apache2 (mod_rewrite)",
+          "installed": "2.4.59",
+          "fixed": "2.4.60",
+          "cvss": 9.1,
+          "detected": "-2d",
+          "status": "open",
+          "remediation": "os_patch",
+          "needsReboot": false
+        }
+      ]
+    },
+    {
+      "id": "print-01",
+      "name": "Office print server",
+      "type": "vm",
+      "vendor": "OpenPrinting",
+      "product": "CUPS on Debian",
+      "env": "corp",
+      "owner": "it-ops",
+      "criticality": "low",
+      "exposure": {
+        "reachability": "internal",
+        "zone": "corp",
+        "path": [
+          "Office LAN",
+          "print-01:631"
+        ],
+        "ports": [
+          631
+        ],
+        "auth": "none",
+        "waf": false
+      },
+      "observability": {
+        "provider": "mock",
+        "profile": {
+          "rps": 3
+        }
+      },
+      "components": [
+        {
+          "name": "cups-browsed",
+          "version": "1.28.16",
+          "type": "deb"
+        }
+      ],
+      "findings": [
+        {
+          "cve": "CVE-2024-47176",
+          "component": "cups-browsed",
+          "installed": "1.28.16",
+          "fixed": "1.28.16-2",
+          "cvss": 5.3,
+          "detected": "-16d",
+          "status": "open",
+          "remediation": "os_patch",
+          "needsReboot": false
+        }
+      ]
+    },
+    {
+      "id": "core-sw-01",
+      "name": "Core switch",
+      "type": "network",
+      "vendor": "Cisco",
+      "product": "Catalyst 9300 (IOS XE)",
+      "env": "prod",
+      "owner": "netops",
+      "criticality": "critical",
+      "exposure": {
+        "reachability": "internal",
+        "zone": "mgmt",
+        "path": [
+          "Management VLAN",
+          "core-sw-01"
+        ],
+        "ports": [
+          22
+        ],
+        "auth": "TACACS+",
+        "waf": false
+      },
+      "observability": {
+        "provider": "mock"
+      },
+      "components": [
+        {
+          "name": "IOS XE",
+          "version": "17.6.4",
+          "type": "firmware"
+        }
+      ],
+      "findings": [
+        {
+          "cve": "CVE-2023-20198",
+          "component": "IOS XE web UI",
+          "installed": "17.6.4",
+          "fixed": "17.6.6a",
+          "cvss": 10.0,
+          "detected": "-4d",
+          "status": "open",
+          "remediation": "vendor_hotfix",
+          "codeReachable": false,
+          "_note": "HTTP server feature disabled (no ip http server); scanner flags the version only"
+        }
+      ]
+    },
+    {
+      "id": "checkpoint-vpn",
+      "name": "Partner VPN gateway",
+      "type": "appliance",
+      "vendor": "Check Point",
+      "product": "Quantum Security Gateway",
+      "env": "prod",
+      "owner": "netops",
+      "criticality": "high",
+      "exposure": {
+        "reachability": "internet_unauth",
+        "zone": "edge",
+        "path": [
+          "Internet",
+          "checkpoint-vpn"
+        ],
+        "ports": [
+          443
+        ],
+        "auth": "none (pre-auth)",
+        "waf": false,
+        "ha": true
+      },
+      "observability": {
+        "provider": "mock",
+        "profile": {
+          "rps": 80
+        }
+      },
+      "components": [
+        {
+          "name": "Gaia OS",
+          "version": "R81.20 JHF T65",
+          "type": "firmware"
+        }
+      ],
+      "findings": [
+        {
+          "cve": "CVE-2024-24919",
+          "component": "Gaia OS",
+          "installed": "R81.20 JHF T53",
+          "fixed": "R81.20 JHF T54 hotfix",
+          "cvss": 8.6,
+          "detected": "-48d",
+          "status": "fixed",
+          "remediation": "vendor_hotfix",
+          "fixedAt": "-47d6h"
+        }
+      ]
+    },
+    {
+      "id": "analytics-api",
+      "name": "Analytics API",
+      "type": "k8s-service",
+      "vendor": "in-house",
+      "product": "Python FastAPI service",
+      "env": "prod",
+      "owner": "data",
+      "criticality": "medium",
+      "exposure": {
+        "reachability": "internet_auth",
+        "zone": "dmz",
+        "path": [
+          "Internet",
+          "API gateway (OAuth2)",
+          "analytics-api"
+        ],
+        "ports": [
+          443
+        ],
+        "auth": "OAuth2",
+        "waf": true
+      },
+      "observability": {
+        "provider": "mock",
+        "profile": {
+          "rps": 210
+        }
+      },
+      "components": [
+        {
+          "name": "zlib",
+          "version": "1.2.13",
+          "type": "deb"
+        },
+        {
+          "name": "requests",
+          "version": "2.31.0",
+          "type": "pypi"
+        }
+      ],
+      "findings": [
+        {
+          "cve": "CVE-2023-45853",
+          "component": "zlib",
+          "installed": "1.2.13",
+          "fixed": "1.3.1",
+          "cvss": 9.8,
+          "detected": "-24d",
+          "status": "open",
+          "remediation": "image_rebuild"
+        }
+      ]
+    },
+    {
+      "id": "image-resizer",
+      "name": "Image resizing worker",
+      "type": "k8s-service",
+      "vendor": "in-house",
+      "product": "Node.js + sharp",
+      "env": "prod",
+      "owner": "ecommerce",
+      "criticality": "medium",
+      "exposure": {
+        "reachability": "internal",
+        "zone": "app",
+        "path": [
+          "web-shop-prod uploads",
+          "Queue",
+          "image-resizer"
+        ],
+        "ports": [],
+        "auth": "n/a (queue consumer)",
+        "waf": false
+      },
+      "observability": {
+        "provider": "mock",
+        "profile": {
+          "rps": 60
+        }
+      },
+      "components": [
+        {
+          "name": "libwebp",
+          "version": "1.3.1",
+          "type": "npm (sharp bundled)"
+        }
+      ],
+      "findings": [
+        {
+          "cve": "CVE-2023-4863",
+          "component": "libwebp",
+          "installed": "1.3.1",
+          "fixed": "1.3.2",
+          "cvss": 8.8,
+          "detected": "-8d",
+          "status": "open",
+          "remediation": "image_rebuild"
+        }
+      ]
+    },
+    {
+      "id": "staging-web",
+      "name": "Storefront staging",
+      "type": "k8s-service",
+      "vendor": "in-house",
+      "product": "Next.js storefront (staging)",
+      "env": "staging",
+      "owner": "ecommerce",
+      "criticality": "low",
+      "exposure": {
+        "reachability": "vpn",
+        "zone": "staging",
+        "path": [
+          "Corporate VPN",
+          "staging-web"
+        ],
+        "ports": [
+          443
+        ],
+        "auth": "SSO",
+        "waf": false
+      },
+      "observability": {
+        "provider": "mock"
+      },
+      "components": [
+        {
+          "name": "next",
+          "version": "14.2.24",
+          "type": "npm"
+        }
+      ],
+      "findings": [
+        {
+          "cve": "CVE-2025-29927",
+          "component": "next",
+          "installed": "14.2.24",
+          "fixed": "14.2.25",
+          "cvss": 9.1,
+          "detected": "-5d",
+          "status": "open",
+          "remediation": "image_rebuild"
+        }
+      ]
+    },
+    {
+      "id": "sap-erp-01",
+      "name": "SAP ERP (NetWeaver)",
+      "type": "vm",
+      "vendor": "SAP",
+      "product": "NetWeaver AS Java 7.50",
+      "env": "prod",
+      "owner": "finance-it",
+      "criticality": "critical",
+      "exposure": {
+        "reachability": "internal",
+        "zone": "app",
+        "path": [
+          "Corporate network",
+          "SAP router",
+          "sap-erp-01"
+        ],
+        "ports": [
+          50000,
+          50001
+        ],
+        "auth": "none on Visual Composer metadata uploader",
+        "waf": false
+      },
+      "observability": {
+        "provider": "mock"
+      },
+      "components": [
+        {
+          "name": "Visual Composer development server",
+          "version": "7.50 SP29",
+          "type": "app"
+        }
+      ],
+      "findings": [
+        {
+          "cve": "CVE-2025-31324",
+          "component": "Visual Composer (metadatauploader)",
+          "installed": "7.50 SP29",
+          "fixed": "SAP Security Note 3594142",
+          "cvss": 10.0,
+          "detected": "-4d",
+          "status": "open",
+          "remediation": "vendor_hotfix"
+        }
+      ]
+    },
+    {
+      "id": "k8s-ingress-prod",
+      "name": "Kubernetes ingress controller",
+      "type": "k8s-service",
+      "vendor": "Kubernetes",
+      "product": "ingress-nginx",
+      "env": "prod",
+      "owner": "platform",
+      "criticality": "high",
+      "exposure": {
+        "reachability": "internal",
+        "zone": "cluster",
+        "path": [
+          "Pod network",
+          "ingress-nginx admission webhook"
+        ],
+        "ports": [
+          8443
+        ],
+        "auth": "none (admission webhook)",
+        "waf": false
+      },
+      "observability": {
+        "provider": "mock",
+        "profile": {
+          "rps": 2400
+        }
+      },
+      "components": [
+        {
+          "name": "ingress-nginx controller",
+          "version": "v1.12.0",
+          "type": "image"
+        }
+      ],
+      "findings": [
+        {
+          "cve": "CVE-2025-1974",
+          "component": "ingress-nginx controller",
+          "installed": "v1.12.0",
+          "fixed": "v1.12.1",
+          "cvss": 9.8,
+          "detected": "-9d",
+          "status": "open",
+          "remediation": "image_rebuild"
+        }
+      ]
+    },
+    {
+      "id": "wsus-01",
+      "name": "Windows update server",
+      "type": "vm",
+      "vendor": "Microsoft",
+      "product": "WSUS on Windows Server 2022",
+      "env": "corp",
+      "owner": "it-ops",
+      "criticality": "high",
+      "exposure": {
+        "reachability": "internal",
+        "zone": "corp",
+        "path": [
+          "Office LAN",
+          "wsus-01:8530"
+        ],
+        "ports": [
+          8530,
+          8531
+        ],
+        "auth": "none (update service)",
+        "waf": false
+      },
+      "observability": {
+        "provider": "mock"
+      },
+      "components": [
+        {
+          "name": "WSUS",
+          "version": "Oct 2025 CU missing",
+          "type": "windows-role"
+        }
+      ],
+      "findings": [
+        {
+          "cve": "CVE-2025-59287",
+          "component": "WSUS",
+          "installed": "October 2025 out-of-band update missing",
+          "fixed": "October 2025 out-of-band update",
+          "cvss": 9.8,
+          "detected": "-3d",
+          "status": "open",
+          "remediation": "os_patch"
+        }
+      ]
+    },
+    {
+      "id": "session-cache",
+      "name": "Session cache",
+      "type": "vm",
+      "vendor": "Redis",
+      "product": "Redis 7.4",
+      "env": "prod",
+      "owner": "ecommerce",
+      "criticality": "high",
+      "exposure": {
+        "reachability": "internal",
+        "zone": "app",
+        "path": [
+          "App subnet",
+          "session-cache:6379"
+        ],
+        "ports": [
+          6379
+        ],
+        "auth": "password (shared by app pods)",
+        "waf": false
+      },
+      "observability": {
+        "provider": "mock",
+        "profile": {
+          "rps": 5200
+        }
+      },
+      "components": [
+        {
+          "name": "redis",
+          "version": "7.4.5",
+          "type": "deb"
+        }
+      ],
+      "findings": [
+        {
+          "cve": "CVE-2025-49844",
+          "component": "redis (Lua engine)",
+          "installed": "7.4.5",
+          "fixed": "7.4.6",
+          "cvss": 9.9,
+          "detected": "-10d",
+          "status": "open",
+          "remediation": "os_patch",
+          "needsReboot": false
+        }
+      ]
+    },
+    {
+      "id": "sharepoint-01",
+      "name": "Intranet SharePoint",
+      "type": "vm",
+      "vendor": "Microsoft",
+      "product": "SharePoint Server Subscription Edition",
+      "env": "prod",
+      "owner": "it-ops",
+      "criticality": "high",
+      "exposure": {
+        "reachability": "internet_unauth",
+        "zone": "dmz",
+        "path": [
+          "Internet",
+          "Reverse proxy",
+          "sharepoint-01"
+        ],
+        "ports": [
+          443
+        ],
+        "auth": "none (ToolPane endpoint pre-auth)",
+        "waf": true
+      },
+      "observability": {
+        "provider": "mock"
+      },
+      "components": [
+        {
+          "name": "SharePoint Server",
+          "version": "July 2025 security update",
+          "type": "app"
+        }
+      ],
+      "findings": [
+        {
+          "cve": "CVE-2025-53770",
+          "component": "SharePoint Server",
+          "installed": "June 2025 build",
+          "fixed": "July 2025 security update + machine key rotation",
+          "cvss": 9.8,
+          "detected": "-52d",
+          "status": "fixed",
+          "remediation": "vendor_hotfix",
+          "fixedAt": "-51d6h"
+        }
+      ]
+    }
+  ]
+}

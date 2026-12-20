@@ -1,0 +1,169 @@
+{
+ "title": "Offline snapshot of CISA KEV status for the CVEs in data/inventory.json, read 2026-12-20 from NVD (cisaExploitAdd) against CISA catalog 2026.12.18. The daily run replaces it with the full live catalog.",
+ "catalogVersion": "2026.12.18 (snapshot)",
+ "dateReleased": "2026-12-18",
+ "vulnerabilities": [
+  {
+   "cveID": "CVE-2025-5777",
+   "dateAdded": "2025-07-10",
+   "knownRansomwareCampaignUse": "Unknown",
+   "vulnerabilityName": "CVE-2025-5777"
+  },
+  {
+   "cveID": "CVE-2024-55591",
+   "dateAdded": "2025-01-14",
+   "knownRansomwareCampaignUse": "Unknown",
+   "vulnerabilityName": "CVE-2024-55591"
+  },
+  {
+   "cveID": "CVE-2025-55182",
+   "dateAdded": "2025-12-05",
+   "knownRansomwareCampaignUse": "Unknown",
+   "vulnerabilityName": "CVE-2025-55182"
+  },
+  {
+   "cveID": "CVE-2025-29927",
+   "dateAdded": "2026-12-16",
+   "knownRansomwareCampaignUse": "Unknown",
+   "vulnerabilityName": "CVE-2025-29927"
+  },
+  {
+   "cveID": "CVE-2024-4577",
+   "dateAdded": "2024-06-12",
+   "knownRansomwareCampaignUse": "Known",
+   "vulnerabilityName": "CVE-2024-4577"
+  },
+  {
+   "cveID": "CVE-2025-10035",
+   "dateAdded": "2025-09-29",
+   "knownRansomwareCampaignUse": "Unknown",
+   "vulnerabilityName": "CVE-2025-10035"
+  },
+  {
+   "cveID": "CVE-2024-23897",
+   "dateAdded": "2024-08-19",
+   "knownRansomwareCampaignUse": "Known",
+   "vulnerabilityName": "CVE-2024-23897"
+  },
+  {
+   "cveID": "CVE-2023-46604",
+   "dateAdded": "2023-11-02",
+   "knownRansomwareCampaignUse": "Known",
+   "vulnerabilityName": "CVE-2023-46604"
+  },
+  {
+   "cveID": "CVE-2025-32463",
+   "dateAdded": "2025-09-29",
+   "knownRansomwareCampaignUse": "Unknown",
+   "vulnerabilityName": "CVE-2025-32463"
+  },
+  {
+   "cveID": "CVE-2024-1086",
+   "dateAdded": "2024-05-30",
+   "knownRansomwareCampaignUse": "Known",
+   "vulnerabilityName": "CVE-2024-1086"
+  },
+  {
+   "cveID": "CVE-2024-38475",
+   "dateAdded": "2025-05-01",
+   "knownRansomwareCampaignUse": "Unknown",
+   "vulnerabilityName": "CVE-2024-38475"
+  },
+  {
+   "cveID": "CVE-2025-31324",
+   "dateAdded": "2025-04-29",
+   "knownRansomwareCampaignUse": "Unknown",
+   "vulnerabilityName": "CVE-2025-31324"
+  },
+  {
+   "cveID": "CVE-2025-59287",
+   "dateAdded": "2025-10-24",
+   "knownRansomwareCampaignUse": "Unknown",
+   "vulnerabilityName": "CVE-2025-59287"
+  },
+  {
+   "cveID": "CVE-2025-24054",
+   "dateAdded": "2025-04-17",
+   "knownRansomwareCampaignUse": "Unknown",
+   "vulnerabilityName": "CVE-2025-24054"
+  },
+  {
+   "cveID": "CVE-2023-20198",
+   "dateAdded": "2023-10-16",
+   "knownRansomwareCampaignUse": "Unknown",
+   "vulnerabilityName": "CVE-2023-20198"
+  },
+  {
+   "cveID": "CVE-2022-0847",
+   "dateAdded": "2022-04-25",
+   "knownRansomwareCampaignUse": "Unknown",
+   "vulnerabilityName": "CVE-2022-0847"
+  },
+  {
+   "cveID": "CVE-2023-4863",
+   "dateAdded": "2023-09-13",
+   "knownRansomwareCampaignUse": "Unknown",
+   "vulnerabilityName": "CVE-2023-4863"
+  },
+  {
+   "cveID": "CVE-2025-0108",
+   "dateAdded": "2025-02-18",
+   "knownRansomwareCampaignUse": "Unknown",
+   "vulnerabilityName": "CVE-2025-0108"
+  },
+  {
+   "cveID": "CVE-2024-3400",
+   "dateAdded": "2024-04-12",
+   "knownRansomwareCampaignUse": "Unknown",
+   "vulnerabilityName": "CVE-2024-3400"
+  },
+  {
+   "cveID": "CVE-2025-53770",
+   "dateAdded": "2025-07-20",
+   "knownRansomwareCampaignUse": "Known",
+   "vulnerabilityName": "CVE-2025-53770"
+  },
+  {
+   "cveID": "CVE-2023-22515",
+   "dateAdded": "2023-10-05",
+   "knownRansomwareCampaignUse": "Known",
+   "vulnerabilityName": "CVE-2023-22515"
+  },
+  {
+   "cveID": "CVE-2024-24919",
+   "dateAdded": "2024-05-30",
+   "knownRansomwareCampaignUse": "Unknown",
+   "vulnerabilityName": "CVE-2024-24919"
+  },
+  {
+   "cveID": "CVE-2024-27198",
+   "dateAdded": "2024-03-07",
+   "knownRansomwareCampaignUse": "Known",
+   "vulnerabilityName": "CVE-2024-27198"
+  },
+  {
+   "cveID": "CVE-2021-41773",
+   "dateAdded": "2021-11-03",
+   "knownRansomwareCampaignUse": "Unknown",
+   "vulnerabilityName": "CVE-2021-41773"
+  },
+  {
+   "cveID": "CVE-2025-2783",
+   "dateAdded": "2025-03-27",
+   "knownRansomwareCampaignUse": "Unknown",
+   "vulnerabilityName": "CVE-2025-2783"
+  },
+  {
+   "cveID": "CVE-2023-44487",
+   "dateAdded": "2023-10-10",
+   "knownRansomwareCampaignUse": "Unknown",
+   "vulnerabilityName": "CVE-2023-44487"
+  },
+  {
+   "cveID": "CVE-2021-44228",
+   "dateAdded": "2021-12-10",
+   "knownRansomwareCampaignUse": "Known",
+   "vulnerabilityName": "CVE-2021-44228"
+  }
+ ]
+}
