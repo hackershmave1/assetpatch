@@ -1,25 +1,10 @@
 [
  {
-  "date": "2026-12-19",
-  "live": false,
-  "epssScoreDate": "SAMPLE - offline demo values",
-  "openFindings": 23,
-  "openRisk": 557.5,
-  "byTier": {
-   "P0": 4,
-   "P1": 9,
-   "P2": 4,
-   "P3": 3,
-   "P4": 3
-  },
-  "slaBreached": 9
- },
- {
   "date": "2026-12-20",
-  "live": false,
-  "epssScoreDate": "2026-12-19 (offline snapshot read 2026-12-20; per-CVE score dates in data/sample-feeds/README.md)",
+  "live": true,
+  "epssScoreDate": "2026-12-19T12:00:20Z",
   "openFindings": 28,
-  "openRisk": 801.5,
+  "openRisk": 802.8,
   "byTier": {
    "P0": 5,
    "P1": 3,
