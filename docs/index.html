@@ -4,27 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AssetPatch</title>
-  <meta name="claude:search" content="A security dashboard that ranks vulnerability patches using CISA KEV, EPSS exploit probability and how reachable each asset is from the internet. Browse a patch queue with SLA countdowns, drill into assets for exposure paths and health metrics, track SLA compliance and risk burndown, and create prefilled Jira or GitHub remediation tickets. Dark admin-console look with a sidebar, amber accent and smooth charts. Also called a vulnerability management or patch prioritization dashboard.">
+  <meta name="claude:search" content="A security dashboard that ranks vulnerability patches using CISA KEV, EPSS exploit probability and how reachable each asset is from the internet. Browse a patch queue with SLA countdowns, drill into assets for exposure paths and health metrics, track SLA compliance and risk burndown, and create prefilled Jira or GitHub remediation tickets. Calm dark admin-console look with a sidebar and muted slate-blue palette. Also called a vulnerability management or patch prioritization dashboard.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="styles.css?v=mxvjphgj">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="styles.css?v=mxvzhh5j">
 </head>
 <body>
   <div class="shell">
     <aside class="sidebar" id="sidebar" aria-label="Main navigation">
       <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></div><div><b>AssetPatch</b><small>Patch management</small></div></div>
-      <div class="nav-group"><div class="nav-label">OVERVIEW</div>
+      <div class="nav-group"><div class="nav-label">Overview</div>
         <nav class="nav"><a href="#overview" data-tab="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Dashboard</a></nav></div>
-      <div class="nav-group"><div class="nav-label">REMEDIATION</div>
+      <div class="nav-group"><div class="nav-label">Remediation</div>
         <nav class="nav"><a href="#queue" data-tab="queue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>Patch queue<span class="count" id="navQueue"></span></a>
         <a href="#queue-p0" data-tab="queue-p0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4 0 7-3 7-7 0-5-5-7-5-12-3 2-4 5-4 7-1-1-2-2-2-4-2 2-3 5-3 9 0 4 3 7 7 7z"/></svg>Emergencies<span class="count hot" id="navP0"></span></a></nav></div>
-      <div class="nav-group"><div class="nav-label">INVENTORY</div>
+      <div class="nav-group"><div class="nav-label">Inventory</div>
         <nav class="nav"><a href="#assets" data-tab="assets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>Assets<span class="count" id="navAssets"></span></a></nav></div>
-      <div class="nav-group"><div class="nav-label">ANALYTICS</div>
+      <div class="nav-group"><div class="nav-label">Analytics</div>
         <nav class="nav"><a href="#sla" data-tab="sla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>SLA &amp; risk</a></nav></div>
-      <div class="nav-group"><div class="nav-label">SYSTEM</div>
+      <div class="nav-group"><div class="nav-label">System</div>
         <nav class="nav"><a href="#" id="settingsBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>Ticketing settings</a></nav></div>
-      <div class="sidebar-foot"><div class="nav-label" style="padding:0">DATA FEEDS</div><div class="feed" id="feed"></div></div>
+      <div class="sidebar-foot"><div class="nav-label" style="padding:0">Data feeds</div><div class="feed" id="feed"></div></div>
     </aside>
     <div class="scrim" id="scrim"></div>
     <div class="main-col">
@@ -44,10 +44,10 @@
   <div class="tooltip" id="tooltip"></div>
   <div class="toast" id="toast"></div>
   <noscript><div class="empty">AssetPatch needs JavaScript to draw the dashboard.</div></noscript>
-  <script src="data.js?v=mxvjphgj"></script>
-  <script src="lib/scoring.js?v=mxvjphgj"></script>
-  <script src="lib/remediation.js?v=mxvjphgj"></script>
-  <script src="charts.js?v=mxvjphgj"></script>
-  <script src="app.js?v=mxvjphgj"></script>
+  <script src="data.js?v=mxvzhh5j"></script>
+  <script src="lib/scoring.js?v=mxvzhh5j"></script>
+  <script src="lib/remediation.js?v=mxvzhh5j"></script>
+  <script src="charts.js?v=mxvzhh5j"></script>
+  <script src="app.js?v=mxvzhh5j"></script>
 </body>
 </html>

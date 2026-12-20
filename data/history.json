@@ -1,10 +1,10 @@
 [
  {
   "date": "2026-12-20",
-  "live": true,
-  "epssScoreDate": "2026-12-19T12:00:20Z",
+  "live": false,
+  "epssScoreDate": "2026-12-19 (offline snapshot read 2026-12-20; per-CVE score dates in data/sample-feeds/README.md)",
   "openFindings": 28,
-  "openRisk": 802.8,
+  "openRisk": 801.5,
   "byTier": {
    "P0": 5,
    "P1": 3,
