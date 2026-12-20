@@ -1,5 +1,5 @@
 {
-  "_comment": "Mock asset inventory for the AssetPatch demo. Dates like \"-2d\" or \"-36h\" are relative to the pipeline run so the demo never goes stale; a real inventory (CMDB export, cloud asset API, scanner output) would use ISO timestamps, which are also accepted.",
+  "_comment": "Mock asset inventory for the AssetPatch demo. The assets are fictional, but every CVE is real, with its real KEV status and EPSS score (see data/sample-feeds/README.md). Dates like \"-2d\" or \"-36h\" are relative to the pipeline run so the demo never goes stale; a real inventory would use ISO timestamps, which are also accepted.",
   "teams": {
     "netops": "Network Operations",
     "platform": "Platform Engineering",
@@ -44,30 +44,19 @@
       "components": [
         {
           "name": "NetScaler ADC firmware",
-          "version": "13.1-48.47",
+          "version": "14.1-43.50",
           "type": "firmware"
         }
       ],
       "findings": [
         {
-          "cve": "CVE-2023-4966",
+          "cve": "CVE-2025-5777",
           "component": "NetScaler ADC firmware",
-          "installed": "13.1-48.47",
-          "fixed": "13.1-49.15",
-          "cvss": 9.4,
+          "installed": "14.1-43.50",
+          "fixed": "14.1-43.56",
+          "cvss": 9.3,
           "detected": "-14h",
           "status": "open",
-          "remediation": "vendor_hotfix"
-        },
-        {
-          "cve": "CVE-2023-3519",
-          "component": "NetScaler ADC firmware",
-          "installed": "13.1-48.47",
-          "fixed": "13.1-49.13",
-          "cvss": 9.8,
-          "detected": "-52d",
-          "status": "fixed",
-          "fixedAt": "-50d",
           "remediation": "vendor_hotfix"
         }
       ]
@@ -105,7 +94,7 @@
       "components": [
         {
           "name": "PAN-OS",
-          "version": "11.1.2-h4",
+          "version": "11.1.6-h1",
           "type": "firmware"
         }
       ],
@@ -116,21 +105,21 @@
           "installed": "11.1.2-h1",
           "fixed": "11.1.2-h3",
           "cvss": 10.0,
-          "detected": "-21d",
+          "detected": "-56d",
           "status": "fixed",
-          "fixedAt": "-20d12h",
-          "remediation": "vendor_hotfix"
+          "remediation": "vendor_hotfix",
+          "fixedAt": "-55d12h"
         },
         {
-          "cve": "CVE-2024-0012",
-          "component": "PAN-OS",
-          "installed": "11.1.2-h3",
-          "fixed": "11.1.2-h4",
-          "cvss": 9.3,
-          "detected": "-15d",
+          "cve": "CVE-2025-0108",
+          "component": "PAN-OS management web UI",
+          "installed": "11.1.6",
+          "fixed": "11.1.6-h1",
+          "cvss": 9.1,
+          "detected": "-41d",
           "status": "fixed",
-          "fixedAt": "-12d",
-          "remediation": "vendor_hotfix"
+          "remediation": "vendor_hotfix",
+          "fixedAt": "-38d"
         }
       ]
     },
@@ -168,16 +157,16 @@
       "components": [
         {
           "name": "FortiOS",
-          "version": "7.2.6",
+          "version": "7.0.16",
           "type": "firmware"
         }
       ],
       "findings": [
         {
-          "cve": "CVE-2024-21762",
+          "cve": "CVE-2024-55591",
           "component": "FortiOS",
-          "installed": "7.2.6",
-          "fixed": "7.2.7",
+          "installed": "7.0.16",
+          "fixed": "7.0.17",
           "cvss": 9.8,
           "detected": "-3d",
           "status": "open",
@@ -190,7 +179,7 @@
       "name": "Storefront (shop.example.com)",
       "type": "k8s-service",
       "vendor": "in-house",
-      "product": "Java / Spring storefront",
+      "product": "Next.js storefront",
       "env": "prod",
       "owner": "ecommerce",
       "criticality": "critical",
@@ -218,74 +207,55 @@
       },
       "components": [
         {
-          "name": "spring-webmvc",
-          "version": "5.3.31",
-          "type": "maven"
+          "name": "next",
+          "version": "14.2.24",
+          "type": "npm"
         },
         {
-          "name": "golang.org/x/net (ingress)",
-          "version": "0.15.0",
-          "type": "go"
-        },
-        {
-          "name": "libwebp",
-          "version": "1.3.1",
-          "type": "deb"
-        },
-        {
-          "name": "openssl",
-          "version": "3.0.11",
-          "type": "deb"
+          "name": "react-server-dom-webpack",
+          "version": "19.0.0",
+          "type": "npm"
         }
       ],
       "findings": [
         {
-          "cve": "CVE-2022-22965",
-          "component": "spring-webmvc",
-          "installed": "5.3.17",
-          "fixed": "5.3.18",
-          "cvss": 9.8,
-          "detected": "-53d",
-          "status": "fixed",
-          "fixedAt": "-52d4h",
-          "remediation": "dependency_upgrade"
-        },
-        {
-          "cve": "CVE-2023-44487",
-          "component": "golang.org/x/net (ingress)",
-          "installed": "0.15.0",
-          "fixed": "0.17.0",
-          "cvss": 7.5,
-          "detected": "-5d",
-          "status": "open",
-          "remediation": "image_rebuild",
-          "virtualPatch": true
-        },
-        {
-          "cve": "CVE-2023-4863",
-          "component": "libwebp",
-          "installed": "1.3.1",
-          "fixed": "1.3.2",
-          "cvss": 8.8,
+          "cve": "CVE-2025-55182",
+          "component": "react-server-dom-webpack",
+          "installed": "19.0.0",
+          "fixed": "19.0.1",
+          "cvss": 10.0,
           "detected": "-20h",
           "status": "open",
           "remediation": "image_rebuild"
         },
         {
-          "cve": "CVE-2023-5678",
-          "component": "openssl",
-          "installed": "3.0.11",
-          "fixed": "3.0.13",
-          "cvss": 5.3,
-          "detected": "-9d",
+          "cve": "CVE-2025-29927",
+          "component": "next",
+          "installed": "14.2.24",
+          "fixed": "14.2.25",
+          "cvss": 9.1,
+          "detected": "-5d",
           "status": "open",
-          "remediation": "image_rebuild"
+          "remediation": "image_rebuild",
+          "virtualPatch": true,
+          "_note": "WAF strips the x-middleware-subrequest header"
+        },
+        {
+          "cve": "CVE-2024-34351",
+          "component": "next",
+          "installed": "14.1.0",
+          "fixed": "14.1.1",
+          "cvss": 7.5,
+          "detected": "-50d",
+          "status": "fixed",
+          "remediation": "image_rebuild",
+          "fixedAt": "-30d"
         }
       ]
     },
     {
       "id": "api-gw-prod",
-      "name": "Public API gateway",
+      "name": "Payments API gateway",
       "type": "k8s-service",
       "vendor": "in-house",
       "product": "Go API gateway",
@@ -318,34 +288,39 @@
           "name": "golang.org/x/crypto",
           "version": "0.29.0",
           "type": "go"
-        },
-        {
-          "name": "go stdlib net/http",
-          "version": "1.21.1",
-          "type": "go"
         }
       ],
       "findings": [
-        {
-          "cve": "CVE-2023-44487",
-          "component": "go stdlib net/http",
-          "installed": "1.21.1",
-          "fixed": "1.21.3",
-          "cvss": 7.5,
-          "detected": "-33d",
-          "status": "fixed",
-          "fixedAt": "-31d",
-          "remediation": "image_rebuild"
-        },
         {
           "cve": "CVE-2024-45337",
           "component": "golang.org/x/crypto",
           "installed": "0.29.0",
           "fixed": "0.31.0",
           "cvss": 9.1,
-          "detected": "-4d",
+          "detected": "-12d",
           "status": "open",
           "remediation": "dependency_upgrade"
+        },
+        {
+          "cve": "CVE-2025-22869",
+          "component": "golang.org/x/crypto",
+          "installed": "0.29.0",
+          "fixed": "0.35.0",
+          "cvss": 7.5,
+          "detected": "-12d",
+          "status": "open",
+          "remediation": "dependency_upgrade"
+        },
+        {
+          "cve": "CVE-2023-44487",
+          "component": "go stdlib net/http",
+          "installed": "1.21.1",
+          "fixed": "1.21.3",
+          "cvss": 7.5,
+          "detected": "-48d",
+          "status": "fixed",
+          "remediation": "image_rebuild",
+          "fixedAt": "-46d"
         },
         {
           "cve": "CVE-2023-39325",
@@ -353,10 +328,10 @@
           "installed": "1.21.1",
           "fixed": "1.21.3",
           "cvss": 7.5,
-          "detected": "-33d",
+          "detected": "-48d",
           "status": "fixed",
-          "fixedAt": "-31d",
-          "remediation": "image_rebuild"
+          "remediation": "image_rebuild",
+          "fixedAt": "-46d"
         }
       ]
     },
@@ -414,8 +389,8 @@
       "id": "mft-01",
       "name": "Managed file transfer",
       "type": "vm",
-      "vendor": "Progress",
-      "product": "MOVEit Transfer",
+      "vendor": "Fortra",
+      "product": "GoAnywhere MFT",
       "env": "prod",
       "owner": "finance-it",
       "criticality": "high",
@@ -442,32 +417,20 @@
       },
       "components": [
         {
-          "name": "MOVEit Transfer",
-          "version": "2023.0.4",
-          "type": "windows-app"
+          "name": "GoAnywhere MFT",
+          "version": "7.8.3",
+          "type": "app"
         }
       ],
       "findings": [
         {
-          "cve": "CVE-2023-34362",
-          "component": "MOVEit Transfer",
-          "installed": "2023.0.0",
-          "fixed": "2023.0.1",
-          "cvss": 9.8,
-          "detected": "-58d",
-          "status": "fixed",
-          "fixedAt": "-57d12h",
-          "remediation": "vendor_hotfix"
-        },
-        {
-          "cve": "CVE-2023-35708",
-          "component": "MOVEit Transfer",
-          "installed": "2023.0.2",
-          "fixed": "2023.0.3",
-          "cvss": 9.8,
-          "detected": "-50d",
-          "status": "fixed",
-          "fixedAt": "-48d",
+          "cve": "CVE-2025-10035",
+          "component": "GoAnywhere MFT",
+          "installed": "7.8.3",
+          "fixed": "7.8.4",
+          "cvss": 10.0,
+          "detected": "-30h",
+          "status": "open",
           "remediation": "vendor_hotfix"
         }
       ]
@@ -558,8 +521,8 @@
           "cvss": 9.8,
           "detected": "-44d",
           "status": "fixed",
-          "fixedAt": "-16d",
-          "remediation": "vendor_hotfix"
+          "remediation": "vendor_hotfix",
+          "fixedAt": "-16d"
         }
       ]
     },
@@ -605,8 +568,8 @@
           "cvss": 10.0,
           "detected": "-55d",
           "status": "fixed",
-          "fixedAt": "-54d8h",
-          "remediation": "vendor_hotfix"
+          "remediation": "vendor_hotfix",
+          "fixedAt": "-54d8h"
         }
       ]
     },
@@ -697,12 +660,23 @@
           "type": "deb"
         },
         {
-          "name": "openssh-server",
-          "version": "8.9p1-3ubuntu0.6",
+          "name": "sudo",
+          "version": "1.9.15p5",
           "type": "deb"
         }
       ],
       "findings": [
+        {
+          "cve": "CVE-2025-32463",
+          "component": "sudo",
+          "installed": "1.9.15p5",
+          "fixed": "1.9.17p1",
+          "cvss": 9.3,
+          "detected": "-5d",
+          "status": "open",
+          "remediation": "os_patch",
+          "needsReboot": false
+        },
         {
           "cve": "CVE-2024-1086",
           "component": "linux-kernel",
@@ -712,17 +686,6 @@
           "detected": "-5d",
           "status": "open",
           "remediation": "os_patch"
-        },
-        {
-          "cve": "CVE-2024-6387",
-          "component": "openssh-server",
-          "installed": "8.9p1-3ubuntu0.6",
-          "fixed": "8.9p1-3ubuntu0.10",
-          "cvss": 8.1,
-          "detected": "-4d",
-          "status": "open",
-          "remediation": "os_patch",
-          "needsReboot": false
         }
       ]
     },
@@ -824,8 +787,8 @@
           "cvss": 10.0,
           "detected": "-57d",
           "status": "fixed",
-          "fixedAt": "-22d",
-          "remediation": "dependency_upgrade"
+          "remediation": "dependency_upgrade",
+          "fixedAt": "-22d"
         },
         {
           "cve": "CVE-2022-42889",
@@ -836,7 +799,8 @@
           "detected": "-12d",
           "status": "open",
           "remediation": "dependency_upgrade",
-          "codeReachable": false
+          "codeReachable": false,
+          "_note": "StringSubstitutor interpolation not used by this service"
         }
       ]
     },
@@ -897,8 +861,8 @@
           "cvss": 7.5,
           "detected": "-18d",
           "status": "fixed",
-          "fixedAt": "-10d",
-          "remediation": "dependency_upgrade"
+          "remediation": "dependency_upgrade",
+          "fixedAt": "-10d"
         }
       ]
     },
@@ -930,37 +894,37 @@
       },
       "components": [
         {
-          "name": "Microsoft Outlook",
-          "version": "16.0.17126",
-          "type": "windows-app"
+          "name": "Windows 11",
+          "version": "23H2 (Feb 2025 CU)",
+          "type": "os"
         },
         {
           "name": "Google Chrome",
-          "version": "131.0.6778",
+          "version": "134.0.6998.177",
           "type": "windows-app"
         }
       ],
       "findings": [
         {
-          "cve": "CVE-2024-21413",
-          "component": "Microsoft Outlook",
-          "installed": "16.0.17126",
-          "fixed": "16.0.17231",
-          "cvss": 9.8,
-          "detected": "-5d",
+          "cve": "CVE-2025-24054",
+          "component": "Windows NTLM",
+          "installed": "March 2025 cumulative update missing",
+          "fixed": "March 2025 cumulative update",
+          "cvss": 6.5,
+          "detected": "-6d",
           "status": "open",
           "remediation": "os_patch"
         },
         {
-          "cve": "CVE-2023-4863",
+          "cve": "CVE-2025-2783",
           "component": "Google Chrome",
-          "installed": "116.0.5845",
-          "fixed": "116.0.5845.187",
-          "cvss": 8.8,
+          "installed": "134.0.6998.117",
+          "fixed": "134.0.6998.177",
+          "cvss": 8.3,
           "detected": "-45d",
           "status": "fixed",
-          "fixedAt": "-12d",
-          "remediation": "os_patch"
+          "remediation": "os_patch",
+          "fixedAt": "-43d"
         }
       ]
     },
@@ -1085,7 +1049,7 @@
       "components": [
         {
           "name": "apache2",
-          "version": "2.4.55",
+          "version": "2.4.59",
           "type": "deb"
         }
       ],
@@ -1098,16 +1062,16 @@
           "cvss": 7.5,
           "detected": "-56d",
           "status": "fixed",
-          "fixedAt": "-54d",
-          "remediation": "os_patch"
+          "remediation": "os_patch",
+          "fixedAt": "-54d"
         },
         {
-          "cve": "CVE-2023-25690",
-          "component": "apache2",
-          "installed": "2.4.55",
-          "fixed": "2.4.56",
-          "cvss": 9.8,
-          "detected": "-11d",
+          "cve": "CVE-2024-38475",
+          "component": "apache2 (mod_rewrite)",
+          "installed": "2.4.59",
+          "fixed": "2.4.60",
+          "cvss": 9.1,
+          "detected": "-2d",
           "status": "open",
           "remediation": "os_patch",
           "needsReboot": false
@@ -1155,7 +1119,7 @@
           "component": "cups-browsed",
           "installed": "1.28.16",
           "fixed": "1.28.16-2",
-          "cvss": 8.4,
+          "cvss": 5.3,
           "detected": "-16d",
           "status": "open",
           "remediation": "os_patch",
@@ -1198,7 +1162,7 @@
       "findings": [
         {
           "cve": "CVE-2023-20198",
-          "component": "IOS XE",
+          "component": "IOS XE web UI",
           "installed": "17.6.4",
           "fixed": "17.6.6a",
           "cvss": 10.0,
@@ -1206,7 +1170,7 @@
           "status": "open",
           "remediation": "vendor_hotfix",
           "codeReachable": false,
-          "_note": "HTTP server feature disabled (no ip http server) - vulnerable web UI not running"
+          "_note": "HTTP server feature disabled (no ip http server); scanner flags the version only"
         }
       ]
     },
@@ -1255,8 +1219,8 @@
           "cvss": 8.6,
           "detected": "-48d",
           "status": "fixed",
-          "fixedAt": "-47d6h",
-          "remediation": "vendor_hotfix"
+          "remediation": "vendor_hotfix",
+          "fixedAt": "-47d6h"
         }
       ]
     },
@@ -1311,17 +1275,6 @@
           "detected": "-24d",
           "status": "open",
           "remediation": "image_rebuild"
-        },
-        {
-          "cve": "CVE-2024-35195",
-          "component": "requests",
-          "installed": "2.31.0",
-          "fixed": "2.32.0",
-          "cvss": 5.6,
-          "detected": "-24d",
-          "status": "fixed",
-          "fixedAt": "-8d",
-          "remediation": "dependency_upgrade"
         }
       ]
     },
@@ -1377,7 +1330,7 @@
       "name": "Storefront staging",
       "type": "k8s-service",
       "vendor": "in-house",
-      "product": "Java / Spring storefront",
+      "product": "Next.js storefront (staging)",
       "env": "staging",
       "owner": "ecommerce",
       "criticality": "low",
@@ -1399,32 +1352,258 @@
       },
       "components": [
         {
-          "name": "openssl",
-          "version": "3.0.11",
+          "name": "next",
+          "version": "14.2.24",
+          "type": "npm"
+        }
+      ],
+      "findings": [
+        {
+          "cve": "CVE-2025-29927",
+          "component": "next",
+          "installed": "14.2.24",
+          "fixed": "14.2.25",
+          "cvss": 9.1,
+          "detected": "-5d",
+          "status": "open",
+          "remediation": "image_rebuild"
+        }
+      ]
+    },
+    {
+      "id": "sap-erp-01",
+      "name": "SAP ERP (NetWeaver)",
+      "type": "vm",
+      "vendor": "SAP",
+      "product": "NetWeaver AS Java 7.50",
+      "env": "prod",
+      "owner": "finance-it",
+      "criticality": "critical",
+      "exposure": {
+        "reachability": "internal",
+        "zone": "app",
+        "path": [
+          "Corporate network",
+          "SAP router",
+          "sap-erp-01"
+        ],
+        "ports": [
+          50000,
+          50001
+        ],
+        "auth": "none on Visual Composer metadata uploader",
+        "waf": false
+      },
+      "observability": {
+        "provider": "mock"
+      },
+      "components": [
+        {
+          "name": "Visual Composer development server",
+          "version": "7.50 SP29",
+          "type": "app"
+        }
+      ],
+      "findings": [
+        {
+          "cve": "CVE-2025-31324",
+          "component": "Visual Composer (metadatauploader)",
+          "installed": "7.50 SP29",
+          "fixed": "SAP Security Note 3594142",
+          "cvss": 10.0,
+          "detected": "-4d",
+          "status": "open",
+          "remediation": "vendor_hotfix"
+        }
+      ]
+    },
+    {
+      "id": "k8s-ingress-prod",
+      "name": "Kubernetes ingress controller",
+      "type": "k8s-service",
+      "vendor": "Kubernetes",
+      "product": "ingress-nginx",
+      "env": "prod",
+      "owner": "platform",
+      "criticality": "high",
+      "exposure": {
+        "reachability": "internal",
+        "zone": "cluster",
+        "path": [
+          "Pod network",
+          "ingress-nginx admission webhook"
+        ],
+        "ports": [
+          8443
+        ],
+        "auth": "none (admission webhook)",
+        "waf": false
+      },
+      "observability": {
+        "provider": "mock",
+        "profile": {
+          "rps": 2400
+        }
+      },
+      "components": [
+        {
+          "name": "ingress-nginx controller",
+          "version": "v1.12.0",
+          "type": "image"
+        }
+      ],
+      "findings": [
+        {
+          "cve": "CVE-2025-1974",
+          "component": "ingress-nginx controller",
+          "installed": "v1.12.0",
+          "fixed": "v1.12.1",
+          "cvss": 9.8,
+          "detected": "-9d",
+          "status": "open",
+          "remediation": "image_rebuild"
+        }
+      ]
+    },
+    {
+      "id": "wsus-01",
+      "name": "Windows update server",
+      "type": "vm",
+      "vendor": "Microsoft",
+      "product": "WSUS on Windows Server 2022",
+      "env": "corp",
+      "owner": "it-ops",
+      "criticality": "high",
+      "exposure": {
+        "reachability": "internal",
+        "zone": "corp",
+        "path": [
+          "Office LAN",
+          "wsus-01:8530"
+        ],
+        "ports": [
+          8530,
+          8531
+        ],
+        "auth": "none (update service)",
+        "waf": false
+      },
+      "observability": {
+        "provider": "mock"
+      },
+      "components": [
+        {
+          "name": "WSUS",
+          "version": "Oct 2025 CU missing",
+          "type": "windows-role"
+        }
+      ],
+      "findings": [
+        {
+          "cve": "CVE-2025-59287",
+          "component": "WSUS",
+          "installed": "October 2025 out-of-band update missing",
+          "fixed": "October 2025 out-of-band update",
+          "cvss": 9.8,
+          "detected": "-3d",
+          "status": "open",
+          "remediation": "os_patch"
+        }
+      ]
+    },
+    {
+      "id": "session-cache",
+      "name": "Session cache",
+      "type": "vm",
+      "vendor": "Redis",
+      "product": "Redis 7.4",
+      "env": "prod",
+      "owner": "ecommerce",
+      "criticality": "high",
+      "exposure": {
+        "reachability": "internal",
+        "zone": "app",
+        "path": [
+          "App subnet",
+          "session-cache:6379"
+        ],
+        "ports": [
+          6379
+        ],
+        "auth": "password (shared by app pods)",
+        "waf": false
+      },
+      "observability": {
+        "provider": "mock",
+        "profile": {
+          "rps": 5200
+        }
+      },
+      "components": [
+        {
+          "name": "redis",
+          "version": "7.4.5",
           "type": "deb"
         }
       ],
       "findings": [
         {
-          "cve": "CVE-2023-5678",
-          "component": "openssl",
-          "installed": "3.0.11",
-          "fixed": "3.0.13",
-          "cvss": 5.3,
-          "detected": "-9d",
+          "cve": "CVE-2025-49844",
+          "component": "redis (Lua engine)",
+          "installed": "7.4.5",
+          "fixed": "7.4.6",
+          "cvss": 9.9,
+          "detected": "-10d",
           "status": "open",
-          "remediation": "image_rebuild"
-        },
+          "remediation": "os_patch",
+          "needsReboot": false
+        }
+      ]
+    },
+    {
+      "id": "sharepoint-01",
+      "name": "Intranet SharePoint",
+      "type": "vm",
+      "vendor": "Microsoft",
+      "product": "SharePoint Server Subscription Edition",
+      "env": "prod",
+      "owner": "it-ops",
+      "criticality": "high",
+      "exposure": {
+        "reachability": "internet_unauth",
+        "zone": "dmz",
+        "path": [
+          "Internet",
+          "Reverse proxy",
+          "sharepoint-01"
+        ],
+        "ports": [
+          443
+        ],
+        "auth": "none (ToolPane endpoint pre-auth)",
+        "waf": true
+      },
+      "observability": {
+        "provider": "mock"
+      },
+      "components": [
         {
-          "cve": "CVE-2023-44487",
-          "component": "golang.org/x/net (ingress)",
-          "installed": "0.15.0",
-          "fixed": "0.17.0",
-          "cvss": 7.5,
-          "detected": "-28d",
+          "name": "SharePoint Server",
+          "version": "July 2025 security update",
+          "type": "app"
+        }
+      ],
+      "findings": [
+        {
+          "cve": "CVE-2025-53770",
+          "component": "SharePoint Server",
+          "installed": "June 2025 build",
+          "fixed": "July 2025 security update + machine key rotation",
+          "cvss": 9.8,
+          "detected": "-52d",
           "status": "fixed",
-          "fixedAt": "-26d",
-          "remediation": "image_rebuild"
+          "remediation": "vendor_hotfix",
+          "fixedAt": "-51d6h"
         }
       ]
     }

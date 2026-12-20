@@ -65,7 +65,8 @@
   const pct = (x, d) => (x * 100).toFixed(d == null ? (x < 0.01 && x > 0 ? 2 : 1) : d) + '%';
   const hrs = (h) => (h == null ? 'n/a' : h < 48 ? Math.round(h) + 'h' : (h / 24).toFixed(1) + 'd');
   const tierBadge = (t) => `<span class="tier ${t}" data-tip="${esc(t + ' ' + S.TIERS[t].label + ' - SLA ' + hrs(S.TIERS[t].slaHours))}">${t}</span>`;
-  const kevBadge = (f) => (f.kev ? `<span class="kev" data-tip="${esc('CISA KEV since ' + (f.kevDateAdded || '?') + (f.kevRansomware === 'Known' ? ' - used by ransomware' : ''))}">KEV</span>` : '');
+  const kevBadge = (f) => (f.kev ? `<span class="kev" data-tip="${esc('CISA KEV since ' + (f.kevDateAdded || '?') + (f.kevRansomware === 'Known' ? ' - used by ransomware' : ''))}">KEV</span>` : '') +
+    (f.manualCheck ? `<span class="pill check" data-tip="Known exploited, but marked unreachable. Kept at P3 instead of dropped: confirm by hand that no path reaches it.">Check reachability</span>` : '');
   const reachBadge = (r) => `<span class="reach"><i style="background:${REACH_COLOR[r]}"></i>${esc(S.REACHABILITY[r].short)}</span>`;
   const stateLabel = { breached: 'Breached', at_risk: 'At risk', on_track: 'On track', met: 'Met', missed: 'Missed' };
 
@@ -90,14 +91,14 @@
     const m = snap.meta;
     const epssChip = m.epss.live
       ? `<span class="chip" data-tip="${esc('Source: ' + m.epss.source + ' | model ' + (m.epss.modelVersion || '?') + ' | ' + m.epss.totalCves.toLocaleString() + ' CVEs scored')}"><i class="dot"></i>EPSS ${esc((m.epss.scoreDate || '').slice(0, 10))}</span>`
-      : `<span class="chip sample" data-tip="Live EPSS could not be downloaded when this snapshot was built. Values are offline samples until the daily GitHub Action runs."><i class="dot"></i>EPSS sample data</span>`;
+      : `<span class="chip sample" data-tip="${esc('Real FIRST EPSS scores for these CVEs, read ' + SNAPSHOT_READ + '. The daily GitHub Action replaces them with the full live feed.')}"><i class="dot"></i>EPSS ${esc((m.epss.scoreDate || '').slice(0, 10))} snapshot</span>`;
     const kevChip = m.kev.live
       ? `<span class="chip" data-tip="${esc('CISA KEV catalog ' + (m.kev.catalogVersion || '') + ', ' + m.kev.count + ' entries')}"><i class="dot"></i>KEV ${esc(m.kev.catalogVersion || '')} · ${m.kev.count.toLocaleString()}</span>`
-      : `<span class="chip sample" data-tip="Sample subset of the CISA KEV catalog; replaced on the first live run."><i class="dot"></i>KEV sample data</span>`;
+      : `<span class="chip sample" data-tip="${esc('Real CISA KEV entries for these CVEs (' + m.kev.count + '), read ' + SNAPSHOT_READ + '. Replaced by the full catalog on the first live run.')}"><i class="dot"></i>KEV snapshot · ${m.kev.count}</span>`;
     document.getElementById('feed').innerHTML = epssChip + kevChip + `<span class="chip" data-tip="Snapshot built">Built ${esc(ago(Date.parse(m.generatedAt)))}</span>`;
     const steps = [0.01, 0.02, 0.05, 0.1, 0.2, 0.3, 0.5];
     const idx = steps.reduce((best, v, i) => (Math.abs(v - state.threshold) < Math.abs(steps[best] - state.threshold) ? i : best), 0);
-    document.getElementById('threshold').innerHTML = `<span data-tip="Findings at or above this EPSS probability are promoted to P1/P2. Lower it to patch more, raise it to focus.">EPSS threshold</span>
+    document.getElementById('threshold').innerHTML = `<span data-tip="Findings not on KEV with EPSS below this probability drop one tier. Lower it to patch more, raise it to focus.">EPSS threshold</span>
       <input type="range" min="0" max="${steps.length - 1}" step="1" value="${idx}" id="thr" aria-label="EPSS threshold"><b>${pct(state.threshold, 0)}</b>`;
     document.getElementById('thr').addEventListener('input', (e) => {
       state.threshold = steps[Number(e.target.value)];
@@ -128,9 +129,10 @@
     b.style.display = p0 ? '' : 'none';
   }
 
+  const SNAPSHOT_READ = '2026-12-20';
   function sampleBanner() {
     if (snap.meta.epss.live && snap.meta.kev.live) return '';
-    return `<div class="banner"><b>Sample feeds.</b> This snapshot was built without internet access, so EPSS and KEV values are offline samples. The daily GitHub Action replaces them with today's live EPSS scores and the current CISA KEV catalog.</div>`;
+    return `<div class="banner"><b>Real CVEs, fictional assets.</b> Every finding is a real CVE with its real CISA KEV status and FIRST EPSS score, read on ${SNAPSHOT_READ}. The company and its assets are made up. The daily GitHub Action refreshes the scores from the live feeds.</div>`;
   }
 
   /* ---------- OVERVIEW ---------- */
@@ -177,7 +179,7 @@
               <div><div class="t"><a href="#asset/${esc(f.assetId)}">${esc(f.assetName)}</a><span class="cve-line"><span class="mono">${esc(f.cve)}</span>${kevBadge(f)}</span></div>
                 <div class="s">${esc(f.component)} ${esc(f.installed)} → ${esc(f.fixed || 'patched')} · ${reachBadge(f.reachability)} · EPSS ${pct(f.epss)} · risk ${f.risk.toFixed(0)}</div></div>
               ${countdown(f)}${ticketBtn(f, true)}</div>`).join('') || '<div class="empty">Nothing open. Nice.</div>'}</div></div>
-        <div class="card"><div class="card-head"><div><h2>Why only these need you now</h2><p>What KEV, EPSS and reachability took off your plate.</p></div></div>${funnel()}</div>
+        <div class="card"><div class="card-head"><div><h2>Why only these need you now</h2><p>Exposure tier first, then KEV and EPSS, then asset criticality.</p></div></div>${funnel()}</div>
       </div>
 
       <div class="grid g-2 top" style="margin-top:16px">
@@ -200,27 +202,24 @@
   function funnel() {
     const t = state.threshold;
     const open = queue;
-    const likely = (f) => f.kev || f.epss >= t;
-    const unlikely = open.filter((f) => !likely(f));
-    const exploitable = open.filter(likely);
-    const hard = exploitable.filter((f) => f.reachability === 'isolated' || f.codeReachable === false);
-    const reachable = exploitable.filter((f) => !hard.includes(f));
-    const now = reachable.filter((f) => f.tier === 'P0' || f.tier === 'P1');
-    const later = reachable.filter((f) => !now.includes(f));
+    const now = open.filter((f) => f.tier === 'P0' || f.tier === 'P1');
     const p0 = now.filter((f) => f.tier === 'P0').length;
-    const examples = (list) => list.slice(0, 3).map((f) => `<a class="pill" href="#asset/${esc(f.assetId)}" data-tip="${esc(f.cve + ' on ' + f.assetName + '|' + f.tier + ' · EPSS ' + pct(f.epss) + (f.kev ? ' · KEV' : ''))}">${esc(f.assetId)}</a>`).join(' ') + (list.length > 3 ? ` <span class="muted">+${list.length - 3}</span>` : '');
-    const steps = [
-      { n: unlikely.length, why: `Not on KEV and EPSS below ${pct(t, 0)}`, so: 'Unlikely to be exploited soon. Patch in the normal cycle.', list: unlikely },
-      { n: hard.length, why: 'Exploited or likely, but hard to reach', so: 'Isolated network or vulnerable code not loaded. Schedule, don\'t rush.', list: hard },
-      { n: later.length, why: 'Reachable, but only inside the network', so: 'Behind VPN or internal with lower odds. Fix within 14 days.', list: later },
-    ];
-    const live = snap.meta.epss.live;
+    const examples = (list) => list.slice(0, 3).map((f) => `<a class="pill" href="#asset/${esc(f.assetId)}" data-tip="${esc(f.cve + ' on ' + f.assetName + '|' + f.tier + ' · EPSS ' + pct(f.epss) + (f.kev ? ' · KEV' : '') + ' · criticality ' + (f.criticality || ''))}">${esc(f.assetId)}</a>`).join(' ') + (list.length > 3 ? ` <span class="muted">+${list.length - 3}</span>` : '');
+    const rows = [1, 2, 3, 4].map((n) => {
+      const list = open.filter((f) => f.exposureTier === n);
+      const up = list.filter((f) => f.kev && !f.manualCheck).length;
+      const down = list.filter((f) => !f.kev && f.epss < t).length;
+      const check = list.filter((f) => f.manualCheck).length;
+      const notes = [up && `${up} on KEV, moved up a tier`, down && `${down} with EPSS under ${pct(t, 0)}, moved down`, check && `${check} on KEV but marked unreachable: kept at P3, check by hand`].filter(Boolean);
+      return { n, list, label: S.EXPOSURE_TIERS[n].label, notes, nowN: list.filter((f) => now.includes(f)).length };
+    });
     return `<div class="triage">
-      <div class="triage-head"><div><div class="big">${open.length}</div><div class="cap">open findings${live ? ` (of ${snap.meta.epss.totalCves.toLocaleString()} CVEs scored today)` : ''}</div></div>
+      <div class="triage-head"><div><div class="big">${open.length}</div><div class="cap">open findings</div></div>
         <div class="arrow">→</div>
-        <div><div class="big hot">${now.length}</div><div class="cap">to patch now</div></div></div>
-      ${steps.filter((x) => x.n).map((x) => `<div class="triage-row"><div class="minus">−${x.n}</div><div><div class="why">${esc(x.why)}</div><div class="so">${esc(x.so)}</div><div class="ex">${examples(x.list)}</div></div></div>`).join('')}
-      <div class="triage-row final"><div class="minus hot">${now.length}</div><div><div class="why">Exploitable and reachable: patch now</div><div class="so">${p0} within 24 hours (P0), ${now.length - p0} within 3 days (P1).</div>
+        <div><div class="big hot">${now.length}</div><div class="cap">to patch now (P0 and P1)</div></div></div>
+      <div class="so" style="margin:2px 0 10px">Ranked by exposure first. KEV moves a finding up a tier, low EPSS moves it down, and EPSS and asset criticality order findings inside a tier.</div>
+      ${rows.filter((r) => r.list.length).map((r) => `<div class="triage-row"><div class="minus${r.nowN ? ' hot' : ''}">${r.list.length}</div><div><div class="why">Tier ${r.n}: ${esc(r.label)}${r.nowN ? ` · ${r.nowN} to patch now` : ''}</div><div class="so">${esc(r.notes.join('. ') || 'No adjustments.')}</div><div class="ex">${examples(r.list)}</div></div></div>`).join('')}
+      <div class="triage-row final"><div class="minus hot">${now.length}</div><div><div class="why">Patch now</div><div class="so">${p0} within 24 hours (P0), ${now.length - p0} within 3 days (P1).</div>
         <div class="btn-row" style="margin-top:8px"><a class="btn sm primary" href="#queue-p0">Open the ${p0} emergencies</a><a class="btn sm" href="#queue">Full queue</a></div></div></div>
       <div class="card-foot">Move the EPSS threshold at the top to see how the queue changes.</div></div>`;
   }
@@ -514,11 +513,11 @@
     const now = Date.now();
     const fixed = scored.filter((f) => f.status === 'fixed');
     const rules = {
-      P0: 'On KEV and reachable from the internet',
-      P1: `On KEV (not internet), or EPSS ≥ ${pct(state.threshold, 0)} on an internet asset`,
-      P2: `EPSS ≥ ${pct(state.threshold, 0)} elsewhere, KEV on isolated assets, or mitigated P1`,
-      P3: 'EPSS ≥ 1% or CVSS ≥ 7',
-      P4: 'Everything else',
+      P0: 'Internet pre-auth and on KEV',
+      P1: `Internet pre-auth, or behind auth and on KEV`,
+      P2: `Behind auth with EPSS ≥ ${pct(state.threshold, 0)}, internal on KEV, or a mitigated P1`,
+      P3: `Internal, behind auth with low EPSS, or KEV marked unreachable (manual check)`,
+      P4: 'Not reachable, or internal with low EPSS and not on KEV',
     };
     const tierRows = S.TIER_KEYS.map((t) => {
       const o = queue.filter((f) => f.tier === t);
@@ -584,7 +583,7 @@
   let current = null;
 
   function ticketOpts() {
-    return { epssDate: (snap.meta.epss.scoreDate || 'sample').slice(0, 10), kevVersion: snap.meta.kev.catalogVersion || 'sample', link: location.href.split('#')[0] + '#asset/' };
+    return { epssDate: (snap.meta.epss.scoreDate || SNAPSHOT_READ).slice(0, 10), kevVersion: snap.meta.kev.catalogVersion || ('snapshot ' + SNAPSHOT_READ), link: location.href.split('#')[0] + '#asset/' };
   }
 
   function buildFor(f) {

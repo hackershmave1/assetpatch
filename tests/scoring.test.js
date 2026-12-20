@@ -9,35 +9,66 @@ const NOW = Date.parse('2026-12-19T12:00:00Z');
 const asset = (reachability, extra) => Object.assign({ id: 'a', name: 'A', owner: 't', env: 'prod', criticality: 'high', exposure: { reachability } }, extra);
 const finding = (extra) => Object.assign({ cve: 'CVE-1', component: 'x', installed: '1', fixed: '2', status: 'open', detected: new Date(NOW - 3600e3).toISOString(), remediation: 'os_patch', epss: 0.02, cvss: 7.5 }, extra);
 
-test('KEV on an internet asset is a P0 emergency', () => {
-  assert.equal(S.tierFor(finding({ kev: true }), asset('internet_unauth')), 'P0');
-  assert.equal(S.tierFor(finding({ kev: true }), asset('internet_auth')), 'P0');
-});
-
-test('the same KEV bug behind the VPN or internally drops to P1, isolated to P2', () => {
-  assert.equal(S.tierFor(finding({ kev: true }), asset('vpn')), 'P1');
-  assert.equal(S.tierFor(finding({ kev: true }), asset('internal')), 'P1');
-  assert.equal(S.tierFor(finding({ kev: true }), asset('isolated')), 'P2');
-});
-
-test('high EPSS is prioritized by reachability', () => {
+test('exposure tier sets the starting priority: pre-auth internet, behind auth, internal, not reachable', () => {
   const f = finding({ epss: 0.4 });
   assert.equal(S.tierFor(f, asset('internet_unauth')), 'P1');
-  assert.equal(S.tierFor(f, asset('internal')), 'P2');
+  assert.equal(S.tierFor(f, asset('internet_auth')), 'P2');
+  assert.equal(S.tierFor(f, asset('vpn')), 'P3');
+  assert.equal(S.tierFor(f, asset('internal')), 'P3');
+  assert.equal(S.tierFor(f, asset('isolated')), 'P4');
+  assert.equal(S.exposureTier(finding({ codeReachable: false }), asset('internet_unauth')), 4);
+});
+
+test('KEV jumps a finding up one tier: pre-auth internet KEV is a P0 emergency', () => {
+  assert.equal(S.tierFor(finding({ kev: true }), asset('internet_unauth')), 'P0');
+  assert.equal(S.tierFor(finding({ kev: true }), asset('internet_auth')), 'P1');
+  assert.equal(S.tierFor(finding({ kev: true }), asset('internal')), 'P2');
+});
+
+test('KEV on an internal asset beats a non-KEV, low-EPSS bug behind auth', () => {
+  const internalKev = S.tierFor(finding({ kev: true, epss: 0.01 }), asset('internal'));
+  const authLowEpss = S.tierFor(finding({ epss: 0.01 }), asset('internet_auth'));
+  assert.equal(internalKev, 'P2');
+  assert.equal(authLowEpss, 'P3');
+  assert.ok(S.TIERS[internalKev].order < S.TIERS[authLowEpss].order);
+});
+
+test('EPSS below the threshold drops one tier; the threshold is adjustable', () => {
+  const f = finding({ epss: 0.07 });
+  assert.equal(S.tierFor(f, asset('internet_auth'), { epssThreshold: 0.1 }), 'P3');
+  assert.equal(S.tierFor(f, asset('internet_auth'), { epssThreshold: 0.05 }), 'P2');
+});
+
+test('EPSS sorts inside a tier, and riskScore follows reachability', () => {
+  const scored = S.scoreInventory([asset('internet_auth', { findings: [finding({ cve: 'CVE-LOW', epss: 0.2 }), finding({ cve: 'CVE-HIGH', epss: 0.9 })] })], { now: NOW });
+  const q = S.sortQueue(scored);
+  assert.equal(q[0].tier, q[1].tier);
+  assert.equal(q[0].cve, 'CVE-HIGH');
+  const f = finding({ epss: 0.4 });
   assert.ok(S.riskScore(f, asset('internet_unauth')) > S.riskScore(f, asset('internet_auth')));
-  assert.ok(S.riskScore(f, asset('internet_auth')) > S.riskScore(f, asset('vpn')));
   assert.ok(S.riskScore(f, asset('vpn')) > S.riskScore(f, asset('isolated')));
 });
 
-test('threshold moves findings between tiers', () => {
-  const f = finding({ epss: 0.07 });
-  assert.equal(S.tierFor(f, asset('internal'), { epssThreshold: 0.1 }), 'P3');
-  assert.equal(S.tierFor(f, asset('internal'), { epssThreshold: 0.05 }), 'P2');
+test('asset criticality orders the same bug: payments API before marketing site', () => {
+  const pay = asset('internet_unauth', { id: 'payments-api', criticality: 'critical', findings: [finding({ kev: true })] });
+  const mkt = asset('internet_unauth', { id: 'marketing-site', criticality: 'low', findings: [finding({ kev: true })] });
+  const q = S.sortQueue(S.scoreInventory([mkt, pay], { now: NOW }));
+  assert.equal(q[0].tier, q[1].tier);
+  assert.equal(q[0].assetId, 'payments-api');
 });
 
-test('compensating controls drop one tier but KEV never below P3', () => {
+test('an unreachable KEV bug is never dropped: it stays at P3 and is flagged for a manual check', () => {
+  const f = finding({ kev: true, codeReachable: false });
+  assert.equal(S.tierFor(f, asset('isolated')), 'P3');
+  assert.equal(S.tierFor(f, asset('internet_unauth')), 'P3');
+  assert.equal(S.needsManualCheck(f, asset('isolated')), true);
+  assert.equal(S.needsManualCheck(finding({ codeReachable: false }), asset('isolated')), false);
+  const scored = S.scoreInventory([asset('isolated', { findings: [f] })], { now: NOW });
+  assert.equal(scored[0].manualCheck, true);
+});
+
+test('a WAF virtual patch drops one tier', () => {
   assert.equal(S.tierFor(finding({ kev: true, virtualPatch: true }), asset('internet_unauth')), 'P1');
-  assert.equal(S.tierFor(finding({ kev: true, codeReachable: false }), asset('isolated')), 'P3');
 });
 
 test('risk is 100 for KEV on a critical internet asset', () => {

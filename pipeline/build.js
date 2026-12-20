@@ -14,8 +14,8 @@
  *        docs/data.js         snapshot for the static dashboard
  *
  * Usage
- *   node pipeline/build.js                 live feeds (falls back to samples if offline)
- *   node pipeline/build.js --offline       sample feeds only
+ *   node pipeline/build.js                 live feeds (falls back to the offline snapshot)
+ *   node pipeline/build.js --offline       offline snapshot of real EPSS and KEV values
  *   node pipeline/build.js --epss-file f.csv.gz --kev-file kev.json
  *   node pipeline/build.js --threshold 0.05 --strict   (fail instead of falling back)
  */
@@ -100,7 +100,7 @@ async function fetchBuffer(url) {
 }
 
 async function loadEpss(args, wanted) {
-  const sample = path.join(ROOT, 'data/sample-feeds/epss_sample.csv');
+  const sample = path.join(ROOT, 'data/sample-feeds/epss_snapshot.csv');
   if (args.epssFile) return Object.assign(parseEpss(maybeGunzip(fs.readFileSync(args.epssFile)).toString('utf8'), wanted), { source: args.epssFile, live: true });
   if (!args.offline) {
     try {
@@ -108,14 +108,14 @@ async function loadEpss(args, wanted) {
       return Object.assign(parseEpss(maybeGunzip(buf).toString('utf8'), wanted), { source: EPSS_URL, live: true });
     } catch (e) {
       if (args.strict) throw e;
-      console.warn(`EPSS download failed (${e.message}); using sample feed`);
+      console.warn(`EPSS download failed (${e.message}); using the offline snapshot`);
     }
   }
-  return Object.assign(parseEpss(fs.readFileSync(sample, 'utf8'), wanted), { source: 'data/sample-feeds/epss_sample.csv', live: false });
+  return Object.assign(parseEpss(fs.readFileSync(sample, 'utf8'), wanted), { source: 'data/sample-feeds/epss_snapshot.csv', live: false });
 }
 
 async function loadKev(args) {
-  const sample = path.join(ROOT, 'data/sample-feeds/kev_sample.json');
+  const sample = path.join(ROOT, 'data/sample-feeds/kev_snapshot.json');
   let doc;
   let source;
   let live = true;
@@ -128,12 +128,12 @@ async function loadKev(args) {
       source = KEV_URL;
     } catch (e) {
       if (args.strict) throw e;
-      console.warn(`KEV download failed (${e.message}); using sample catalog`);
+      console.warn(`KEV download failed (${e.message}); using the offline snapshot`);
     }
   }
   if (!doc) {
     doc = JSON.parse(fs.readFileSync(sample, 'utf8'));
-    source = 'data/sample-feeds/kev_sample.json';
+    source = 'data/sample-feeds/kev_snapshot.json';
     live = false;
   }
   const map = new Map();
@@ -235,7 +235,7 @@ async function main() {
   fs.writeFileSync(path.join(outDir, 'data/queue.csv'), [header, ...rows].map((r) => r.map(csvCell).join(',')).join('\n') + '\n');
 
   const tierCounts = S.TIER_KEYS.map((t) => `${t}=${row.byTier[t]}`).join(' ');
-  console.log(`EPSS: ${epss.live ? 'live' : 'SAMPLE'} (${epss.meta.score_date || 'n/a'}, ${epss.total} CVEs) | KEV: ${kev.live ? 'live' : 'SAMPLE'} (${kev.count} entries)`);
+  console.log(`EPSS: ${epss.live ? 'live' : 'offline snapshot'} (${epss.meta.score_date || 'n/a'}, ${epss.total} CVEs) | KEV: ${kev.live ? 'live' : 'offline snapshot'} (${kev.count} entries)`);
   console.log(`Open findings: ${queue.length} | ${tierCounts} | SLA breached: ${row.slaBreached} | open risk ${row.openRisk}`);
   if (process.env.GITHUB_STEP_SUMMARY) {
     const top = queue.slice(0, 10).map((f) => `| ${f.tier} | ${f.cve} | ${f.assetId} | ${S.REACHABILITY[f.reachability].short} | ${(f.epss * 100).toFixed(1)}% | ${f.kev ? 'yes' : ''} | ${f.risk} | ${f.sla.state} |`).join('\n');

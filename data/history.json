@@ -13,5 +13,20 @@
    "P4": 3
   },
   "slaBreached": 9
+ },
+ {
+  "date": "2026-12-20",
+  "live": false,
+  "epssScoreDate": "2026-12-19 (offline snapshot read 2026-12-20; per-CVE score dates in data/sample-feeds/README.md)",
+  "openFindings": 28,
+  "openRisk": 801.5,
+  "byTier": {
+   "P0": 5,
+   "P1": 3,
+   "P2": 9,
+   "P3": 8,
+   "P4": 3
+  },
+  "slaBreached": 4
  }
 ]
