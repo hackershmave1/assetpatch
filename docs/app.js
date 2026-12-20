@@ -620,7 +620,7 @@
     let meta = [];
     const flushMeta = () => {
       if (!meta.length) return;
-      html += `<dl class="tk-meta">${meta.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${inline(v, md)}</dd>`).join('')}</dl>`;
+      html += `<dl class="tk-meta">${meta.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${inline(v, md).replace(/ \| /g, '<span class="sep"></span>').replace(/ -&gt; /g, ' to ')}</dd>`).join('')}</dl>`;
       meta = [];
     };
     for (const raw of lines) {
@@ -665,7 +665,7 @@
       : `<a class="btn primary" id="openLink" data-act="open" target="_blank" rel="noopener" href="${esc(ticketUrl(t))}">${jira ? 'Create in Jira' : 'Create GitHub issue'}</a>`;
     modal.innerHTML = `<div class="modal tk" role="dialog" aria-modal="true" aria-labelledby="tSummary">
       <div class="tk-top">
-        <div class="tk-crumb"><span class="tk-dest">${jira ? 'New Jira issue' : 'New GitHub issue'}</span><span class="muted">in ${esc(dest)}</span></div>
+        <div class="tk-crumb"><span class="tk-dest">${jira ? 'New Jira issue' : 'New GitHub issue'}</span>${(jira && cfg.baseUrl) || (!jira && cfg.githubRepo) ? `<span class="muted">in ${esc(dest)}</span>` : ''}</div>
         <div class="tk-top-r"><div class="seg" role="tablist" aria-label="Destination"><button data-mode="jira" class="${jira ? 'on' : ''}">Jira</button><button data-mode="github" class="${jira ? '' : 'on'}">GitHub</button></div>
           <button class="icon-btn" data-close aria-label="Close">✕</button></div>
       </div>

@@ -506,3 +506,4 @@ svg text { font-size: 12px; }
 .tk-foot-r { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .tk-foot-r .muted { font-size: 13px; }
 @media (max-width: 820px) { .tk-grid { grid-template-columns: 1fr; } .tk-side { border-left: 0; border-top: 1px solid var(--line); } .tk-main { padding: 18px; } }
+.tk-meta .sep { display: inline-block; width: 1px; height: 12px; background: var(--line); margin: 0 10px; vertical-align: -1px; }
