@@ -55,7 +55,7 @@ test('snapshot builds offline', () => {
 });
 
 for (const [hash, expect] of [
-  ['#overview', 'Patch gap overview'],
+  ['#overview', 'How the queue is ranked'],
   ['#queue', 'Patch queue'],
   ['#assets', 'Assets'],
   ['#asset/vpn-gw-01', 'Exposure path'],

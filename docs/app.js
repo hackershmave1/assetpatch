@@ -25,8 +25,8 @@
   const ICON = {"alert": "<path d=\"M12 3l10 18H2L12 3z\"/><path d=\"M12 10v4M12 17.5h.01\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "check": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12l3 3 5-6\"/>", "zap": "<path d=\"M13 2L4 14h7l-1 8 9-12h-7l1-8z\"/>", "trend": "<path d=\"M3 17l6-6 4 4 8-8\"/><path d=\"M15 7h6v6\"/>", "globe": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18\"/>"};
   const icon = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
   const TIER_COLOR = (t) => css('--' + t.toLowerCase());
-  const REACH_COLOR = { internet_unauth: '#ef4444', internet_auth: '#f97316', vpn: '#a855f7', internal: '#3b82f6', isolated: '#64748b' };
-  const STATE_COLOR = { breached: '#ef4444', at_risk: '#f59e0b', on_track: '#22c55e' };
+  const REACH_COLOR = { internet_unauth: '#d9776c', internet_auth: '#c9a063', vpn: '#8fa8c0', internal: '#6f8196', isolated: '#4f5a66' };
+  const STATE_COLOR = { breached: '#d9776c', at_risk: '#c9a063', on_track: '#6aa98a' };
   const assetsById = Object.fromEntries(snap.assets.map((a) => [a.id, a]));
   const teamName = (id) => (snap.teams && snap.teams[id]) || id;
 
@@ -66,20 +66,20 @@
   const hrs = (h) => (h == null ? 'n/a' : h < 48 ? Math.round(h) + 'h' : (h / 24).toFixed(1) + 'd');
   const tierBadge = (t) => `<span class="tier ${t}" data-tip="${esc(t + ' ' + S.TIERS[t].label + ' - SLA ' + hrs(S.TIERS[t].slaHours))}">${t}</span>`;
   const kevBadge = (f) => (f.kev ? `<span class="kev" data-tip="${esc('CISA KEV since ' + (f.kevDateAdded || '?') + (f.kevRansomware === 'Known' ? ' - used by ransomware' : ''))}">KEV</span>` : '') +
-    (f.manualCheck ? `<span class="pill check" data-tip="Known exploited, but marked unreachable. Kept at P3 instead of dropped: confirm by hand that no path reaches it.">Check reachability</span>` : '');
+    (f.manualCheck ? `<span class="check" data-tip="Known exploited, but marked unreachable. Kept at P3 instead of dropped: confirm by hand that no path reaches it.">check reachability</span>` : '');
   const reachBadge = (r) => `<span class="reach"><i style="background:${REACH_COLOR[r]}"></i>${esc(S.REACHABILITY[r].short)}</span>`;
   const stateLabel = { breached: 'Breached', at_risk: 'At risk', on_track: 'On track', met: 'Met', missed: 'Missed' };
 
   function countdown(f) {
     const r = f.sla.remainingMs;
-    if (r < 0) return `<div class="countdown state breached">${dur(r)} over<small>due ${new Date(f.sla.due).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</small></div>`;
-    return `<div class="countdown state ${f.sla.state}">${dur(r)} left<small>due ${new Date(f.sla.due).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</small></div>`;
+    const due = new Date(f.sla.due).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    return `<div class="countdown ${r < 0 ? 'over' : f.sla.state}" data-tip="${esc('Due ' + due)}">${r < 0 ? dur(r).trim() + ' overdue' : dur(r).trim() + ' left'}</div>`;
   }
 
   function ticketBtn(f, sm) {
     const t = state.tickets[f.id];
-    if (t) return `<button class="btn ${sm ? 'sm' : ''} done" data-ticket="${esc(f.id)}" data-tip="Ticket drafted ${esc(new Date(t.at).toLocaleString())}">✓ Ticketed</button>`;
-    return `<button class="btn ${sm ? 'sm' : ''} primary" data-ticket="${esc(f.id)}">Create ticket</button>`;
+    if (t) return `<button class="btn ${sm ? 'sm ghost' : ''} done" data-ticket="${esc(f.id)}" data-tip="Ticket drafted ${esc(new Date(t.at).toLocaleString())}">Ticketed</button>`;
+    return `<button class="btn ${sm ? 'sm ghost' : 'primary'}" data-ticket="${esc(f.id)}">${sm ? 'Ticket' : 'Create ticket'}</button>`;
   }
 
   function riskBar(f) {
@@ -132,7 +132,7 @@
   const SNAPSHOT_READ = '2026-12-20';
   function sampleBanner() {
     if (snap.meta.epss.live && snap.meta.kev.live) return '';
-    return `<div class="banner"><b>Real CVEs, fictional assets.</b> Every finding is a real CVE with its real CISA KEV status and FIRST EPSS score, read on ${SNAPSHOT_READ}. The company and its assets are made up. The daily GitHub Action refreshes the scores from the live feeds.</div>`;
+    return `<p class="provenance">Real CVEs with their CISA KEV status and FIRST EPSS scores as of ${SNAPSHOT_READ}. The company and its assets are fictional.</p>`;
   }
 
   /* ---------- OVERVIEW ---------- */
@@ -140,88 +140,64 @@
     setActiveTab('overview');
     const now = Date.now();
     const open = queue;
+    const urgent = open.filter((f) => f.tier === 'P0' || f.tier === 'P1');
     const p0 = open.filter((f) => f.tier === 'P0');
     const breached = open.filter((f) => f.sla.state === 'breached');
     const c30 = S.slaCompliance(scored, now - 30 * S.DAY, now + 1);
     const mttrInet = S.mttrHours(scored, (f) => S.REACHABILITY[f.reachability].internet && (f.kev || f.tier === 'P0'));
     const series = S.riskSeries(scored, 60, { now });
-    const riskNow = series[series.length - 1].risk;
-    const risk30 = series[series.length - 31].risk;
-    const delta = risk30 ? (riskNow - risk30) / risk30 : 0;
-    const kevInet = new Set(open.filter((f) => f.kev && S.REACHABILITY[f.reachability].internet).map((f) => f.assetId));
     const removed30 = scored.filter((f) => f.status === 'fixed' && Date.parse(f.fixedAt) > now - 30 * S.DAY);
     const removedRisk = removed30.reduce((s, f) => s + f.risk, 0);
-    const trend = risk30 ? `open risk <b class="${delta > 0 ? 'bad' : 'ok'}">${delta > 0 ? '▲' : '▼'} ${Math.abs(delta) <= 2 ? pct(Math.abs(delta), 0) : risk30.toFixed(0) + ' → ' + riskNow.toFixed(0)}</b> in 30 days` : 'no open risk 30 days ago';
 
-    const kpis = [
-      { icon: 'alert', label: 'P0 emergencies', value: p0.length, sub: `${p0.filter((f) => f.sla.state === 'breached').length} past the 24h SLA`, alert: p0.length > 0 },
-      { icon: 'clock', label: 'SLA breached', value: breached.length, sub: `of ${open.length} open findings`, alert: breached.length > 0 },
-      { icon: 'check', label: 'SLA met, 30 days', value: c30.rate == null ? 'n/a' : pct(c30.rate, 0), sub: `${c30.met} of ${c30.closed} closed in time`, good: c30.rate >= 0.9 },
-      { icon: 'zap', label: 'MTTR, internet KEV', value: hrs(mttrInet), sub: mttrInet != null && mttrInet > 24 ? `<b class="bad">${hrs(mttrInet - 24)} over</b> the 24h target` : 'within the 24h target', good: mttrInet != null && mttrInet <= 24, miss: mttrInet != null && mttrInet > 24 },
-      { icon: 'trend', label: 'Risk removed, 30 days', value: removedRisk.toFixed(0), sub: `${removed30.length} fixes · ${trend}`, good: removedRisk > 0 },
-      { icon: 'globe', label: 'KEV on internet assets', value: kevInet.size, sub: kevInet.size ? 'assets exposed to exploited bugs' : 'none exposed', alert: kevInet.size > 0 },
+    const figs = [
+      { label: 'To patch now', value: urgent.length, sub: `${p0.length} within 24 hours` },
+      { label: 'Past deadline', value: breached.length, sub: `of ${open.length} open findings`, bad: breached.length > 0 },
+      { label: 'Fixed on time, last 30 days', value: c30.rate == null ? 'n/a' : pct(c30.rate, 0), sub: `${c30.met} of ${c30.closed} fixes` },
+      { label: 'Time to patch exploited internet bugs', value: hrs(mttrInet), sub: 'target 24h', bad: mttrInet != null && mttrInet > 24 },
     ];
-
-    const top = open.slice(0, 6);
-    const pareto = S.paretoCurve(open);
-    const n80 = (pareto.find((p) => p.share >= 0.8) || { n: open.length }).n;
+    const headline = urgent.length
+      ? `${urgent.length} finding${urgent.length === 1 ? '' : 's'} need${urgent.length === 1 ? 's' : ''} a patch this week${breached.length ? `, and ${breached.length} ${breached.length === 1 ? 'is' : 'are'} past deadline` : ''}.`
+      : 'Nothing needs an urgent patch right now.';
 
     app.innerHTML = `
+      <div class="page-head"><div><h1>Patch gap</h1><p>${headline}</p></div>
+        <div class="btn-row"><button class="btn" data-bulk="P0">Create P0 tickets</button><a class="btn primary" href="#queue">Open patch queue</a></div></div>
       ${sampleBanner()}
-      <div class="page-head"><div><h1>Patch gap overview</h1><p>KEV first, then EPSS, weighted by how reachable each asset really is. ${open.length} open findings across ${snap.assets.length} assets.</p></div>
-        <div class="btn-row"><button class="btn" data-bulk="P0">Tickets for all P0</button><a class="btn primary" href="#queue">Open patch queue →</a></div></div>
-      <div class="grid g-kpi">${kpis.map((k) => `<div class="card kpi with-ico ${k.alert || k.miss ? 'alert' : ''} ${k.miss ? 'miss' : ''} ${k.good ? 'good' : ''}"><div class="ico">${icon(k.icon)}</div><div class="label" title="${esc(k.label)}">${k.label}</div><div class="value">${k.value}</div><div class="sub">${k.sub}</div>${k.spark ? C.sparkline(k.spark, { w: 70, h: 26, color: css('--accent') }) : ''}</div>`).join('')}</div>
+      <section class="figures" aria-label="Key figures">${figs.map((k) => `<div class="fig"><div class="label">${esc(k.label)}</div><div class="value${k.bad ? ' bad' : ''}">${k.value}</div><div class="sub">${esc(k.sub)}</div></div>`).join('')}</section>
 
-      <div class="grid g-21 top" style="margin-top:16px">
-        <div class="card"><div class="card-head"><div><h2>Do these first</h2><p>Highest tier, then highest risk, then nearest deadline.</p></div><a href="#queue">All ${open.length} →</a></div>
-          <div class="actions">${top.map((f) => `
+      <div class="grid g-21 top">
+        <section class="card"><div class="card-head"><div><h2>Patch now</h2><p>P0 and P1, in queue order.</p></div><a href="#queue">See all ${open.length}</a></div>
+          <div class="actions">${urgent.slice(0, 8).map((f) => `
             <div class="action">${tierBadge(f.tier)}
-              <div><div class="t"><a href="#asset/${esc(f.assetId)}">${esc(f.assetName)}</a><span class="cve-line"><span class="mono">${esc(f.cve)}</span>${kevBadge(f)}</span></div>
-                <div class="s">${esc(f.component)} ${esc(f.installed)} → ${esc(f.fixed || 'patched')} · ${reachBadge(f.reachability)} · EPSS ${pct(f.epss)} · risk ${f.risk.toFixed(0)}</div></div>
-              ${countdown(f)}${ticketBtn(f, true)}</div>`).join('') || '<div class="empty">Nothing open. Nice.</div>'}</div></div>
-        <div class="card"><div class="card-head"><div><h2>Why only these need you now</h2><p>Exposure tier first, then KEV and EPSS, then asset criticality.</p></div></div>${funnel()}</div>
+              <div class="what"><a class="t" href="#asset/${esc(f.assetId)}">${esc(f.assetName)}</a>
+                <div class="s"><span class="mono">${esc(f.cve)}</span>${kevBadge(f)}<span class="comp">${esc(f.component)} ${esc(f.installed)} to ${esc(f.fixed || 'patched')}</span></div></div>
+              ${countdown(f)}${ticketBtn(f, true)}</div>`).join('') || '<div class="empty">Nothing needs an urgent patch.</div>'}</div>
+          ${urgent.length > 8 ? `<div class="card-foot"><a href="#queue">${urgent.length - 8} more in the patch queue</a></div>` : ''}</section>
+        <section class="card"><div class="card-head"><div><h2>How the queue is ranked</h2><p>Exposure first. Exploited bugs (KEV) move up a level, low EPSS moves down, and asset importance breaks ties.</p></div></div>${funnel()}</section>
       </div>
 
-      <div class="grid g-2 top" style="margin-top:16px">
-        <div class="card"><div class="card-head"><div><h2>Priority matrix</h2><p>Exploit likelihood vs. how reachable the asset is. The shaded top-right corner is "patch now"; bottom right is likely exploited but hard to reach, so it can be scheduled.</p></div></div>${matrix()}
-          <div class="legend">${S.TIER_KEYS.map((t) => `<span><i style="background:${TIER_COLOR(t)}"></i>${t} ${S.TIERS[t].label}</span>`).join('')}<span><i style="background:transparent;border:2px solid ${css('--kev')}"></i>On KEV</span><span>Size = criticality</span></div></div>
-        <div class="card"><div class="card-head"><div><h2>Risk burndown, 60 days</h2><p>Sum of open risk using today's scores. Each drop is a patch landing.</p></div></div>
-          ${C.timeChart([{ name: 'Open risk', color: css('--accent'), area: true, step: true, points: series.map((p) => ({ t: p.t, v: p.risk })) }], { yFmt: (v) => v.toFixed(0) })}
-          <div class="card-foot">${removed30.length} fixes removed ${removedRisk.toFixed(0)} risk points in 30 days. Open risk ${risk30 ? (delta > 0 ? 'rose' : 'fell') + (Math.abs(delta) <= 2 ? ' ' + pct(Math.abs(delta), 0) : '') + ' from ' + risk30.toFixed(0) + ' to ' + riskNow.toFixed(0) : 'is ' + riskNow.toFixed(0)}${delta > 0 ? ' because new KEV findings arrived faster than fixes' : ''}. <a href="#sla">SLA and risk detail →</a></div></div>
-      </div>
-      <div style="margin-top:16px">
-  <div class="card"><div class="card-head"><div><h2>Exposure map</h2><p>Every asset placed by how an attacker reaches it, colored by its worst open finding. Click to drill in.</p></div></div>${topology()}</div>
-      </div>
-      <div class="grid g-2 top" style="margin-top:16px">
-        <div class="card"><div class="card-head"><div><h2>Biggest wins first</h2><p>Each bar is one open finding in queue order; the line is the share of open risk removed.</p></div></div>${paretoChart(pareto)}
-          <div class="card-foot"><b>${n80} patch${n80 === 1 ? '' : 'es'}</b> remove 80% of open risk.</div></div>
-        <div class="card"><div class="card-head"><div><h2>Open findings by team</h2><p>Who needs to act, split by tier.</p></div></div>${teamStack()}</div>
+      <div class="grid g-2 top">
+        <section class="card"><div class="card-head"><div><h2>Open risk, last 60 days</h2><p>${removed30.length} fixes removed ${removedRisk.toFixed(0)} risk points in the last 30 days.</p></div><a href="#sla">SLA and risk</a></div>
+          ${C.timeChart([{ name: 'Open risk', color: css('--accent'), area: true, step: true, points: series.map((p) => ({ t: p.t, v: p.risk })) }], { yFmt: (v) => v.toFixed(0) })}</section>
+        <section class="card"><div class="card-head"><div><h2>Open findings by team</h2><p>Who has work waiting, by priority.</p></div></div>${teamStack()}</section>
       </div>`;
   }
 
   function funnel() {
     const t = state.threshold;
-    const open = queue;
-    const now = open.filter((f) => f.tier === 'P0' || f.tier === 'P1');
-    const p0 = now.filter((f) => f.tier === 'P0').length;
-    const examples = (list) => list.slice(0, 3).map((f) => `<a class="pill" href="#asset/${esc(f.assetId)}" data-tip="${esc(f.cve + ' on ' + f.assetName + '|' + f.tier + ' · EPSS ' + pct(f.epss) + (f.kev ? ' · KEV' : '') + ' · criticality ' + (f.criticality || ''))}">${esc(f.assetId)}</a>`).join(' ') + (list.length > 3 ? ` <span class="muted">+${list.length - 3}</span>` : '');
     const rows = [1, 2, 3, 4].map((n) => {
-      const list = open.filter((f) => f.exposureTier === n);
-      const up = list.filter((f) => f.kev && !f.manualCheck).length;
-      const down = list.filter((f) => !f.kev && f.epss < t).length;
-      const check = list.filter((f) => f.manualCheck).length;
-      const notes = [up && `${up} on KEV, moved up a tier`, down && `${down} with EPSS under ${pct(t, 0)}, moved down`, check && `${check} on KEV but marked unreachable: kept at P3, check by hand`].filter(Boolean);
-      return { n, list, label: S.EXPOSURE_TIERS[n].label, notes, nowN: list.filter((f) => now.includes(f)).length };
+      const list = queue.filter((f) => f.exposureTier === n);
+      const now = list.filter((f) => f.tier === 'P0' || f.tier === 'P1').length;
+      return { n, list, now, label: S.EXPOSURE_TIERS[n].label };
     });
-    return `<div class="triage">
-      <div class="triage-head"><div><div class="big">${open.length}</div><div class="cap">open findings</div></div>
-        <div class="arrow">→</div>
-        <div><div class="big hot">${now.length}</div><div class="cap">to patch now (P0 and P1)</div></div></div>
-      <div class="so" style="margin:2px 0 10px">Ranked by exposure first. KEV moves a finding up a tier, low EPSS moves it down, and EPSS and asset criticality order findings inside a tier.</div>
-      ${rows.filter((r) => r.list.length).map((r) => `<div class="triage-row"><div class="minus${r.nowN ? ' hot' : ''}">${r.list.length}</div><div><div class="why">Tier ${r.n}: ${esc(r.label)}${r.nowN ? ` · ${r.nowN} to patch now` : ''}</div><div class="so">${esc(r.notes.join('. ') || 'No adjustments.')}</div><div class="ex">${examples(r.list)}</div></div></div>`).join('')}
-      <div class="triage-row final"><div class="minus hot">${now.length}</div><div><div class="why">Patch now</div><div class="so">${p0} within 24 hours (P0), ${now.length - p0} within 3 days (P1).</div>
-        <div class="btn-row" style="margin-top:8px"><a class="btn sm primary" href="#queue-p0">Open the ${p0} emergencies</a><a class="btn sm" href="#queue">Full queue</a></div></div></div>
-      <div class="card-foot">Move the EPSS threshold at the top to see how the queue changes.</div></div>`;
+    const max = Math.max(1, ...rows.map((r) => r.list.length));
+    const checks = queue.filter((f) => f.manualCheck);
+    const up = queue.filter((f) => f.kev && !f.manualCheck).length;
+    const down = queue.filter((f) => !f.kev && f.epss < t).length;
+    return `<ol class="ranking">${rows.map((r) => `<li><div class="rk-top"><span class="rk-name">${esc(r.label)}</span><span class="rk-n">${r.list.length}</span></div>
+        <div class="rk-bar"><span style="width:${(r.list.length / max) * 100}%"></span><span class="hot" style="width:${(r.now / max) * 100}%"></span></div>
+        <div class="rk-sub">${r.now ? `${r.now} to patch now` : 'Nothing urgent'}</div></li>`).join('')}</ol>
+      <p class="rk-note">${up} moved up for being on KEV. ${down} moved down for EPSS under ${pct(t, 0)}.${checks.length ? ` ${checks.length} exploited bug${checks.length === 1 ? ' is' : 's are'} marked unreachable and kept at P3 for a manual check.` : ''}</p>`;
   }
 
   function matrix() {
@@ -342,7 +318,6 @@
     const owners = [...new Set(snap.assets.map((a) => a.owner))];
     const list = filteredQueue();
     app.innerHTML = `
-      ${sampleBanner()}
       <div class="page-head"><div><h1>Patch queue</h1><p>${list.length} of ${queue.length} open findings. Sorted by tier, then risk, then deadline.</p></div>
         <div class="btn-row"><button class="btn" id="exportCsv">Export CSV</button><button class="btn" data-bulk="P0">Tickets for all P0</button><button class="btn" data-bulk="P1">Tickets for all P1</button></div></div>
       <div class="card">
@@ -393,7 +368,8 @@
       .filter((a) => (!f.reach || S.reachabilityOf(a) === f.reach) && (!f.owner || a.owner === f.owner) && (!q || [a.id, a.name, a.product, a.vendor].join(' ').toLowerCase().includes(q)))
       .sort((a, b) => byAsset[b.id].risk - byAsset[a.id].risk);
     app.innerHTML = `
-      <div class="page-head"><div><h1>Assets</h1><p>${snap.assets.length} assets. Sorted by open risk. Click any asset for vulnerabilities, exposure path and live health.</p></div></div>
+      <div class="page-head"><div><h1>Assets</h1><p>${snap.assets.length} assets, highest open risk first.</p></div></div>
+      <section class="card" style="margin-bottom:20px"><div class="card-head"><div><h2>Exposure map</h2><p>Each asset by how an attacker reaches it, marked with its worst open finding.</p></div></div>${topology()}</section>
       <div class="filters">
         <input type="search" id="aq" placeholder="Search assets" value="${esc(f.q)}">
         <select id="ar"><option value="">Any reachability</option>${Object.keys(S.REACHABILITY).map((r) => `<option ${f.reach === r ? 'selected' : ''} value="${r}">${esc(S.REACHABILITY[r].label)}</option>`).join('')}</select>
@@ -545,7 +521,6 @@
     const totalRemoved = removed.flat().reduce((s, f) => s + f.risk, 0);
 
     app.innerHTML = `
-      ${sampleBanner()}
       <div class="page-head"><div><h1>SLA and risk reduction</h1><p>Are we patching fast enough, and is exposure going down?</p></div></div>
       <div class="card"><div class="card-head"><div><h2>SLA policy and performance</h2><p>SLA clock starts at the later of detection and the date an exploit was known (KEV date added).</p></div></div>
         <div class="table-wrap"><table><thead><tr><th>Tier</th><th>Rule</th><th>SLA</th><th class="num">Open</th><th>Open status</th><th class="num">Closed 90d</th><th class="num">Compliance</th><th class="num">MTTR</th></tr></thead>
@@ -609,7 +584,7 @@
 
   function openTicket(findings) {
     const t = findings.length === 1 ? buildFor(findings[0]) : combine(findings);
-    current = { findings, ticket: t, mode: 'jira' };
+    current = { findings, ticket: t, mode: 'jira', view: 'preview' };
     renderModal();
     modal.classList.add('open');
   }
@@ -620,33 +595,105 @@
     t.priority = document.getElementById('tPriority').value;
     t.dueDate = document.getElementById('tDue').value;
     t.labels = document.getElementById('tLabels').value.split(/[\s,]+/).filter(Boolean);
-    if (current.mode === 'jira') t.jiraWiki = document.getElementById('tBody').value;
-    else t.markdown = document.getElementById('tBody').value;
+    const body = document.getElementById('tBody');
+    if (body) {
+      if (current.mode === 'jira') t.jiraWiki = body.value;
+      else t.markdown = body.value;
+    }
     return t;
   }
+
+  /* Render the ticket description (Jira wiki or Markdown subset) as it will look in the tracker. */
+  function inline(text, md) {
+    let h = esc(text);
+    h = md ? h.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>') : h.replace(/\*([^*\n]+)\*/g, '<b>$1</b>');
+    h = h.replace(/(^|\s)_([^_]+)_(?=\s|$|[.,])/g, '$1<i>$2</i>');
+    h = h.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+    return h;
+  }
+  function renderDescription(src, md) {
+    const lines = src.split('\n');
+    let html = '';
+    let list = null;
+    const close = () => { if (list) { html += `</${list}>`; list = null; } };
+    const open = (tag) => { if (list !== tag) { close(); html += `<${tag}>`; list = tag; } };
+    let meta = [];
+    const flushMeta = () => {
+      if (!meta.length) return;
+      html += `<dl class="tk-meta">${meta.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${inline(v, md).replace(/ \| /g, '<span class="sep"></span>').replace(/ -&gt; /g, ' to ')}</dd>`).join('')}</dl>`;
+      meta = [];
+    };
+    for (const raw of lines) {
+      const line = raw.replace(/\s+$/, '');
+      const m = md ? line.match(/^\*\*([^*:]+):\*\*\s*(.*)$/) : line.match(/^\*([^*:]+):\*\s*(.*)$/);
+      if (m) { close(); meta.push([m[1], m[2]]); continue; }
+      flushMeta();
+      let x;
+      if (!line.trim()) { close(); continue; }
+      if ((x = md ? line.match(/^#{2,3}\s+(.*)$/) : line.match(/^h[23]\.\s+(.*)$/))) { close(); html += `<h4>${inline(x[1], md)}</h4>`; continue; }
+      if (/^-{3,}$/.test(line)) { close(); html += '<hr>'; continue; }
+      if ((x = md ? line.match(/^\d+\.\s+(.*)$/) : line.match(/^#\s+(.*)$/))) { open('ol'); html += `<li>${inline(x[1], md)}</li>`; continue; }
+      if ((x = md ? line.match(/^-\s+(.*)$/) : line.match(/^\*\s+(.*)$/))) { open('ul'); html += `<li>${inline(x[1], md)}</li>`; continue; }
+      close();
+      html += `<p>${inline(line, md)}</p>`;
+    }
+    close(); flushMeta();
+    return html;
+  }
+
+  const PRIORITY_DOT = { Highest: 'var(--p0)', High: 'var(--p1)', Medium: 'var(--p2)', Low: 'var(--p3)', Lowest: 'var(--p4)' };
 
   function renderModal() {
     const t = current.ticket;
     const cfg = state.jira;
     const f0 = current.findings[0];
-    modal.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
-      <div class="modal-head"><div><h2 id="mTitle">Create remediation ticket</h2><div class="muted" style="font-size:12.5px">${current.findings.length === 1 ? `${esc(f0.cve)} on ${esc(f0.assetName)}` : `${current.findings.length} findings on ${esc(f0.assetName)}`} · prefilled from KEV, EPSS, reachability and the ${esc((R.PLAYBOOKS[f0.remediation] || {}).label || '')} playbook</div></div>
-        <div class="btn-row"><div class="seg"><button data-mode="jira" class="${current.mode === 'jira' ? 'on' : ''}">Jira</button><button data-mode="github" class="${current.mode === 'github' ? 'on' : ''}">GitHub issue</button></div><button class="icon-btn" data-close aria-label="Close">✕</button></div></div>
-      <div class="modal-body">
-        <div class="field"><label for="tSummary">Summary</label><input id="tSummary" value="${esc(t.summary)}"></div>
-        <div class="fields-row">
-          <div class="field"><label for="tPriority">Priority</label><select id="tPriority">${['Highest', 'High', 'Medium', 'Low', 'Lowest'].map((p) => `<option ${p === t.priority ? 'selected' : ''}>${p}</option>`).join('')}</select></div>
-          <div class="field"><label for="tDue">Due date (SLA)</label><input id="tDue" type="date" value="${esc(t.dueDate)}"></div>
-          <div class="field"><label for="tLabels">Labels</label><input id="tLabels" value="${esc(t.labels.join(' '))}"></div>
-        </div>
-        <div class="field"><label for="tBody">Description (${current.mode === 'jira' ? 'Jira wiki markup' : 'Markdown'})</label><textarea id="tBody">${esc(current.mode === 'jira' ? t.jiraWiki : t.markdown)}</textarea></div>
-        ${current.mode === 'jira' && !cfg.baseUrl ? `<div class="note">Set your Jira site and project in <a href="#" data-settings>settings</a> to open the prefilled Create screen directly. Until then you can copy the description or the API payload.</div>` : ''}
+    const a = assetsById[f0.assetId];
+    const jira = current.mode === 'jira';
+    const body = jira ? t.jiraWiki : t.markdown;
+    const view = current.view || 'preview';
+    const dest = jira ? (cfg.baseUrl ? `${cfg.projectKey || 'SEC'} project` : 'Jira') : (cfg.githubRepo || 'GitHub');
+    const facts = [
+      ['Asset', `<a href="#asset/${esc(a.id)}" data-close>${esc(a.name)}</a>`],
+      ['Team', esc(teamName(a.owner))],
+      ['Exposure', esc(S.REACHABILITY[f0.reachability].label)],
+      ['Exploited', f0.kev ? `On KEV since ${esc(f0.kevDateAdded || '?')}` : 'Not on KEV'],
+      ['EPSS', `${pct(f0.epss)} in 30 days`],
+      ['Deadline', `${esc(t.dueDate)} <span class="${f0.sla.remainingMs < 0 ? 'bad' : 'muted'}">(${f0.sla.remainingMs < 0 ? dur(f0.sla.remainingMs).trim() + ' overdue' : dur(f0.sla.remainingMs).trim() + ' left'})</span>`],
+    ];
+    const primary = jira && !cfg.baseUrl
+      ? '<button class="btn primary" data-settings>Connect Jira</button>'
+      : `<a class="btn primary" id="openLink" data-act="open" target="_blank" rel="noopener" href="${esc(ticketUrl(t))}">${jira ? 'Create in Jira' : 'Create GitHub issue'}</a>`;
+    modal.innerHTML = `<div class="modal tk" role="dialog" aria-modal="true" aria-labelledby="tSummary">
+      <div class="tk-top">
+        <div class="tk-crumb"><span class="tk-dest">${jira ? 'New Jira issue' : 'New GitHub issue'}</span>${(jira && cfg.baseUrl) || (!jira && cfg.githubRepo) ? `<span class="muted">in ${esc(dest)}</span>` : ''}</div>
+        <div class="tk-top-r"><div class="seg" role="tablist" aria-label="Destination"><button data-mode="jira" class="${jira ? 'on' : ''}">Jira</button><button data-mode="github" class="${jira ? '' : 'on'}">GitHub</button></div>
+          <button class="icon-btn" data-close aria-label="Close">✕</button></div>
       </div>
-      <div class="modal-foot"><div class="btn-row">
-          <button class="btn" data-act="copy">Copy description</button>
-          ${current.mode === 'jira' ? '<button class="btn" data-act="curl">Copy curl (REST API)</button><button class="btn" data-act="json">Copy / download payload</button>' : ''}
-          <button class="btn" data-settings>Settings</button></div>
-        <div class="btn-row">${current.mode === 'jira' && !cfg.baseUrl ? '<button class="btn primary" data-settings>Set Jira site to open</button>' : `<a class="btn primary" id="openLink" data-act="open" target="_blank" rel="noopener" href="${esc(ticketUrl(t))}">${current.mode === 'jira' ? 'Open in Jira' : 'Open GitHub issue'} ↗</a>`}</div></div></div>`;
+      <div class="tk-grid">
+        <div class="tk-main">
+          <label class="sr-only" for="tSummary">Title</label>
+          <textarea id="tSummary" class="tk-title" rows="2">${esc(t.summary)}</textarea>
+          <div class="tk-tabs" role="tablist"><button data-view="preview" class="${view === 'preview' ? 'on' : ''}">Preview</button><button data-view="edit" class="${view === 'edit' ? 'on' : ''}">Edit description</button><span class="muted tk-fmt">${jira ? 'Jira wiki markup' : 'Markdown'}</span></div>
+          ${view === 'edit'
+            ? `<label class="sr-only" for="tBody">Description</label><textarea id="tBody" class="tk-body-edit">${esc(body)}</textarea>`
+            : `<div class="tk-doc">${renderDescription(body, !jira)}</div>`}
+        </div>
+        <aside class="tk-side">
+          <div class="tk-field"><label for="tPriority">Priority</label><div class="tk-select"><i style="background:${PRIORITY_DOT[t.priority] || 'var(--p3)'}"></i><select id="tPriority">${['Highest', 'High', 'Medium', 'Low', 'Lowest'].map((p) => `<option ${p === t.priority ? 'selected' : ''}>${p}</option>`).join('')}</select></div></div>
+          <div class="tk-field"><label for="tDue">Due date</label><input id="tDue" type="date" value="${esc(t.dueDate)}"></div>
+          <div class="tk-field"><label for="tLabels">Labels</label><div class="tk-chips">${t.labels.map((l) => `<span>${esc(l)}</span>`).join('')}</div><input id="tLabels" value="${esc(t.labels.join(' '))}" aria-describedby="tLabelsHelp"><small id="tLabelsHelp">Separate with spaces</small></div>
+          <dl class="tk-facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+          ${current.findings.length > 1 ? `<p class="tk-hint">${current.findings.length} findings on this asset are combined into one issue.</p>` : ''}
+        </aside>
+      </div>
+      <div class="tk-foot">
+        <div class="btn-row"><button class="btn ghost" data-act="copy">Copy description</button>${jira ? '<button class="btn ghost" data-act="curl">Copy API request</button><button class="btn ghost" data-act="json">Download payload</button>' : ''}</div>
+        <div class="tk-foot-r">${jira && !cfg.baseUrl ? '<span class="muted">Connect your Jira site to create this in one click.</span>' : ''}<button class="btn" data-close>Cancel</button>${primary}</div>
+      </div></div>`;
+    const lbl = document.getElementById('tLabels');
+    lbl.addEventListener('input', () => { modal.querySelector('.tk-chips').innerHTML = lbl.value.split(/[\s,]+/).filter(Boolean).map((l) => `<span>${esc(l)}</span>`).join(''); });
+    const pr = document.getElementById('tPriority');
+    pr.addEventListener('change', () => { modal.querySelector('.tk-select i').style.background = PRIORITY_DOT[pr.value]; });
   }
 
   function ticketUrl(t) {
@@ -662,6 +709,8 @@
     if (e.target === modal || e.target.closest('[data-close]')) { modal.classList.remove('open'); route(); return; }
     const mode = e.target.closest('[data-mode]');
     if (mode) { current.ticket = currentTicketFromForm(); current.mode = mode.dataset.mode; renderModal(); return; }
+    const view = e.target.closest('[data-view]');
+    if (view) { current.ticket = currentTicketFromForm(); current.view = view.dataset.view; renderModal(); return; }
     if (e.target.closest('[data-settings]')) { e.preventDefault(); openSettings(); return; }
     const act = e.target.closest('[data-act]');
     if (!act) return;
