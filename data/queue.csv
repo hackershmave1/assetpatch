@@ -1,29 +1,29 @@
 rank,tier,risk,cve,asset,owner,reachability,epss,percentile,kev,cvss,component,installed,fixed,detected,sla_due,sla_state
-1,P0,100,CVE-2025-5777,vpn-gw-01,netops,internet_unauth,0.99922,0.9997,yes,9.3,NetScaler ADC firmware,14.1-43.50,14.1-43.56,2026-12-23T00:12:50.758Z,2026-12-24T00:12:50.758Z,on_track
-2,P0,100,CVE-2025-55182,web-shop-prod,ecommerce,internet_unauth,0.99731,0.99953,yes,10,react-server-dom-webpack,19.0.0,19.0.1,2026-12-22T18:12:50.758Z,2026-12-23T18:12:50.758Z,at_risk
-3,P0,80,CVE-2025-10035,mft-01,finance-it,internet_unauth,0.99788,0.99956,yes,10,GoAnywhere MFT,7.8.3,7.8.4,2026-12-22T08:12:50.758Z,2026-12-23T08:12:50.758Z,breached
-4,P0,80,CVE-2024-55591,fortigate-br-02,netops,internet_unauth,0.95938,0.99875,yes,9.8,FortiOS,7.0.16,7.0.17,2026-12-20T14:12:50.758Z,2026-12-21T14:12:50.758Z,breached
-5,P0,48,CVE-2024-38475,marketing-site,ecommerce,internet_unauth,0.99957,0.99975,yes,9.1,apache2 (mod_rewrite),2.4.59,2.4.60,2026-12-21T14:12:50.758Z,2026-12-22T14:12:50.758Z,breached
-6,P1,50,CVE-2025-29927,web-shop-prod,ecommerce,internet_unauth,0.99705,0.99951,yes,9.1,next,14.2.24,14.2.25,2026-12-18T14:12:50.758Z,2026-12-21T14:12:50.758Z,breached
-7,P1,48,CVE-2024-4577,customer-portal,ecommerce,internet_auth,0.99985,0.99983,yes,9.8,PHP,8.1.27,8.1.29,2026-12-23T06:12:50.758Z,2026-12-26T06:12:50.758Z,on_track
-8,P1,79.6,CVE-2024-6387,bastion-01,platform,internet_unauth,0.99506,0.99945,no,8.1,openssh-server,1:9.2p1-2+deb12u2,1:9.2p1-2+deb12u3,2026-12-22T08:12:50.758Z,2026-12-25T08:12:50.758Z,on_track
-9,P2,28,CVE-2024-23897,ci-jenkins,devex,vpn,0.99999,0.99995,yes,9.8,Jenkins core,2.426.2,2.426.3,2026-12-21T12:12:50.758Z,2027-01-04T12:12:50.758Z,on_track
-10,P2,20,CVE-2025-31324,sap-erp-01,finance-it,internal,0.99664,0.9995,yes,10,Visual Composer (metadatauploader),7.50 SP29,SAP Security Note 3594142,2026-12-19T14:12:50.758Z,2027-01-02T14:12:50.758Z,on_track
-11,P2,20,CVE-2025-32463,payments-db,finance-it,internal,0.5381,0.99049,yes,9.3,sudo,1.9.15p5,1.9.17p1,2026-12-18T14:12:50.758Z,2027-01-01T14:12:50.758Z,on_track
-12,P2,20,CVE-2024-1086,payments-db,finance-it,internal,0.28455,0.98225,yes,7.8,linux-kernel,5.15.0-91,5.15.0-94,2026-12-18T14:12:50.758Z,2027-01-01T14:12:50.758Z,on_track
-13,P2,16.8,CVE-2025-29927,staging-web,ecommerce,vpn,0.99705,0.99951,yes,9.1,next,14.2.24,14.2.25,2026-12-18T14:12:50.758Z,2027-01-01T14:12:50.758Z,on_track
-14,P2,16,CVE-2025-59287,wsus-01,it-ops,internal,0.99999,0.99993,yes,9.8,WSUS,October 2025 out-of-band update missing,October 2025 out-of-band update,2026-12-20T14:12:50.758Z,2027-01-03T14:12:50.758Z,on_track
-15,P2,16,CVE-2023-46604,mq-broker-01,platform,internal,0.99992,0.99985,yes,10,activemq,5.17.5,5.17.6,2026-12-17T14:12:50.758Z,2026-12-31T14:12:50.758Z,on_track
-16,P2,12.8,CVE-2023-4863,image-resizer,ecommerce,internal,0.99979,0.99979,yes,8.8,libwebp,1.3.1,1.3.2,2026-12-15T14:12:50.758Z,2026-12-29T14:12:50.758Z,on_track
-17,P2,12.8,CVE-2025-24054,laptop-fleet,it-ops,internal,0.4826,0.98926,yes,6.5,Windows NTLM,March 2025 cumulative update missing,March 2025 cumulative update,2026-12-17T14:12:50.758Z,2026-12-31T14:12:50.758Z,on_track
-18,P3,6,CVE-2023-20198,core-sw-01,netops,internal,0.99781,0.99956,yes,10,IOS XE web UI,17.6.4,17.6.6a,2026-12-19T14:12:50.758Z,2027-01-18T14:12:50.758Z,on_track
-19,P3,5,CVE-2022-0847,scada-hmi-01,ot,isolated,0.92795,0.99833,yes,7.8,linux-kernel,5.13.0-30,5.13.0-35,2026-12-14T14:12:50.758Z,2027-01-13T14:12:50.758Z,on_track
-20,P3,15.9,CVE-2025-1974,k8s-ingress-prod,platform,internal,0.99221,0.99937,no,9.8,ingress-nginx controller,v1.12.0,v1.12.1,2026-12-14T14:12:50.758Z,2027-01-13T14:12:50.758Z,on_track
-21,P3,12.9,CVE-2025-49844,session-cache,ecommerce,internal,0.80789,0.99641,no,9.9,redis (Lua engine),7.4.5,7.4.6,2026-12-13T14:12:50.758Z,2027-01-12T14:12:50.758Z,on_track
-22,P3,4.9,CVE-2024-47176,print-01,it-ops,internal,0.50605,0.98975,no,5.3,cups-browsed,1.28.16,1.28.16-2,2026-12-07T14:12:50.758Z,2027-01-06T14:12:50.758Z,on_track
-23,P3,2.2,CVE-2024-45337,api-gw-prod,platform,internet_auth,0.03651,0.90239,no,9.1,golang.org/x/crypto,0.29.0,0.31.0,2026-12-11T14:12:50.758Z,2027-01-10T14:12:50.758Z,on_track
-24,P3,1.3,CVE-2023-45853,analytics-api,data,internet_auth,0.03448,0.8967,no,9.8,zlib,1.2.13,1.3.1,2026-11-29T14:12:50.758Z,2026-12-29T14:12:50.758Z,at_risk
-25,P3,0.6,CVE-2025-22869,api-gw-prod,platform,internet_auth,0.00933,0.62653,no,7.5,golang.org/x/crypto,0.29.0,0.35.0,2026-12-11T14:12:50.758Z,2027-01-10T14:12:50.758Z,on_track
-26,P4,3.8,CVE-2022-42889,log-pipeline,data,internal,0.99931,0.99971,no,9.8,commons-text,1.9,1.10.0,2026-12-11T14:12:50.758Z,2027-03-11T14:12:50.758Z,on_track
-27,P4,2.2,CVE-2024-3094,build-cache,devex,isolated,0.909,0.9981,no,10,xz-libs,5.6.0,5.4.6 (downgrade),2026-12-16T14:12:50.758Z,2027-03-16T14:12:50.758Z,on_track
-28,P4,0,CVE-2024-35195,hr-connector,it-ops,internal,0.0034,0.29145,no,5.6,requests,2.31.0,2.32.0,2026-12-05T14:12:50.758Z,2027-03-05T14:12:50.758Z,on_track
+1,P0,100,CVE-2025-5777,vpn-gw-01,netops,internet_unauth,0.99939,0.99972,yes,9.3,NetScaler ADC firmware,14.1-43.50,14.1-43.56,2026-12-24T00:14:54.479Z,2026-12-25T00:14:54.479Z,on_track
+2,P0,100,CVE-2025-55182,web-shop-prod,ecommerce,internet_unauth,0.99731,0.99953,yes,10,react-server-dom-webpack,19.0.0,19.0.1,2026-12-23T18:14:54.479Z,2026-12-24T18:14:54.479Z,at_risk
+3,P0,80,CVE-2025-10035,mft-01,finance-it,internet_unauth,0.99788,0.99956,yes,10,GoAnywhere MFT,7.8.3,7.8.4,2026-12-23T08:14:54.479Z,2026-12-24T08:14:54.479Z,breached
+4,P0,80,CVE-2024-55591,fortigate-br-02,netops,internet_unauth,0.95938,0.99875,yes,9.8,FortiOS,7.0.16,7.0.17,2026-12-21T14:14:54.479Z,2026-12-22T14:14:54.479Z,breached
+5,P0,48,CVE-2024-38475,marketing-site,ecommerce,internet_unauth,0.99957,0.99975,yes,9.1,apache2 (mod_rewrite),2.4.59,2.4.60,2026-12-22T14:14:54.479Z,2026-12-23T14:14:54.479Z,breached
+6,P1,50,CVE-2025-29927,web-shop-prod,ecommerce,internet_unauth,0.99705,0.99951,yes,9.1,next,14.2.24,14.2.25,2026-12-19T14:14:54.479Z,2026-12-22T14:14:54.479Z,breached
+7,P1,48,CVE-2024-4577,customer-portal,ecommerce,internet_auth,0.99985,0.99983,yes,9.8,PHP,8.1.27,8.1.29,2026-12-24T06:14:54.479Z,2026-12-27T06:14:54.479Z,on_track
+8,P1,79.6,CVE-2024-6387,bastion-01,platform,internet_unauth,0.99506,0.99945,no,8.1,openssh-server,1:9.2p1-2+deb12u2,1:9.2p1-2+deb12u3,2026-12-23T08:14:54.479Z,2026-12-26T08:14:54.479Z,on_track
+9,P2,28,CVE-2024-23897,ci-jenkins,devex,vpn,0.99999,0.99995,yes,9.8,Jenkins core,2.426.2,2.426.3,2026-12-22T12:14:54.479Z,2027-01-05T12:14:54.479Z,on_track
+10,P2,20,CVE-2025-31324,sap-erp-01,finance-it,internal,0.99664,0.9995,yes,10,Visual Composer (metadatauploader),7.50 SP29,SAP Security Note 3594142,2026-12-20T14:14:54.479Z,2027-01-03T14:14:54.479Z,on_track
+11,P2,20,CVE-2025-32463,payments-db,finance-it,internal,0.5381,0.99051,yes,9.3,sudo,1.9.15p5,1.9.17p1,2026-12-19T14:14:54.479Z,2027-01-02T14:14:54.479Z,on_track
+12,P2,20,CVE-2024-1086,payments-db,finance-it,internal,0.28455,0.98227,yes,7.8,linux-kernel,5.15.0-91,5.15.0-94,2026-12-19T14:14:54.479Z,2027-01-02T14:14:54.479Z,on_track
+13,P2,16.8,CVE-2025-29927,staging-web,ecommerce,vpn,0.99705,0.99951,yes,9.1,next,14.2.24,14.2.25,2026-12-19T14:14:54.479Z,2027-01-02T14:14:54.479Z,on_track
+14,P2,16,CVE-2025-59287,wsus-01,it-ops,internal,0.99999,0.99993,yes,9.8,WSUS,October 2025 out-of-band update missing,October 2025 out-of-band update,2026-12-21T14:14:54.479Z,2027-01-04T14:14:54.479Z,on_track
+15,P2,16,CVE-2023-46604,mq-broker-01,platform,internal,0.99992,0.99985,yes,10,activemq,5.17.5,5.17.6,2026-12-18T14:14:54.479Z,2027-01-01T14:14:54.479Z,on_track
+16,P2,12.8,CVE-2023-4863,image-resizer,ecommerce,internal,0.99979,0.99979,yes,8.8,libwebp,1.3.1,1.3.2,2026-12-16T14:14:54.479Z,2026-12-30T14:14:54.479Z,on_track
+17,P2,12.8,CVE-2025-24054,laptop-fleet,it-ops,internal,0.4826,0.98927,yes,6.5,Windows NTLM,March 2025 cumulative update missing,March 2025 cumulative update,2026-12-18T14:14:54.479Z,2027-01-01T14:14:54.479Z,on_track
+18,P3,6,CVE-2023-20198,core-sw-01,netops,internal,0.99781,0.99956,yes,10,IOS XE web UI,17.6.4,17.6.6a,2026-12-20T14:14:54.479Z,2027-01-19T14:14:54.479Z,on_track
+19,P3,5,CVE-2022-0847,scada-hmi-01,ot,isolated,0.92795,0.99834,yes,7.8,linux-kernel,5.13.0-30,5.13.0-35,2026-12-15T14:14:54.479Z,2027-01-14T14:14:54.479Z,on_track
+20,P3,15.9,CVE-2025-1974,k8s-ingress-prod,platform,internal,0.99221,0.99937,no,9.8,ingress-nginx controller,v1.12.0,v1.12.1,2026-12-15T14:14:54.479Z,2027-01-14T14:14:54.479Z,on_track
+21,P3,13,CVE-2025-49844,session-cache,ecommerce,internal,0.81164,0.99649,no,9.9,redis (Lua engine),7.4.5,7.4.6,2026-12-14T14:14:54.479Z,2027-01-13T14:14:54.479Z,on_track
+22,P3,4.9,CVE-2024-47176,print-01,it-ops,internal,0.50605,0.98976,no,5.3,cups-browsed,1.28.16,1.28.16-2,2026-12-08T14:14:54.479Z,2027-01-07T14:14:54.479Z,on_track
+23,P3,2.2,CVE-2024-45337,api-gw-prod,platform,internet_auth,0.03651,0.90252,no,9.1,golang.org/x/crypto,0.29.0,0.31.0,2026-12-12T14:14:54.479Z,2027-01-11T14:14:54.479Z,on_track
+24,P3,1.3,CVE-2023-45853,analytics-api,data,internet_auth,0.03448,0.89684,no,9.8,zlib,1.2.13,1.3.1,2026-11-30T14:14:54.479Z,2026-12-30T14:14:54.479Z,at_risk
+25,P3,0.6,CVE-2025-22869,api-gw-prod,platform,internet_auth,0.00933,0.6269,no,7.5,golang.org/x/crypto,0.29.0,0.35.0,2026-12-12T14:14:54.479Z,2027-01-11T14:14:54.479Z,on_track
+26,P4,3.8,CVE-2022-42889,log-pipeline,data,internal,0.99931,0.99971,no,9.8,commons-text,1.9,1.10.0,2026-12-12T14:14:54.479Z,2027-03-12T14:14:54.479Z,on_track
+27,P4,2.2,CVE-2024-3094,build-cache,devex,isolated,0.909,0.99811,no,10,xz-libs,5.6.0,5.4.6 (downgrade),2026-12-17T14:14:54.479Z,2027-03-17T14:14:54.479Z,on_track
+28,P4,0,CVE-2024-35195,hr-connector,it-ops,internal,0.0034,0.29137,no,5.6,requests,2.31.0,2.32.0,2026-12-06T14:14:54.479Z,2027-03-06T14:14:54.479Z,on_track
