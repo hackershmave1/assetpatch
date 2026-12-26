@@ -73,5 +73,20 @@
    "P4": 3
   },
   "slaBreached": 4
+ },
+ {
+  "date": "2026-12-26",
+  "live": true,
+  "epssScoreDate": "2026-12-26T12:00:21Z",
+  "openFindings": 28,
+  "openRisk": 802.9,
+  "byTier": {
+   "P0": 5,
+   "P1": 3,
+   "P2": 9,
+   "P3": 8,
+   "P4": 3
+  },
+  "slaBreached": 4
  }
 ]
